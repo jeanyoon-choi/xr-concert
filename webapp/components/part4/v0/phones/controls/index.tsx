@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { PhoneState } from "../states";
 import { PHONE_STATE_ORDER, PHONE_STATES } from "../apps/registry";
+import { TEXT_SCALES, type LyricStyle } from "../phone";
 import styles from "./controls.module.css";
 
 // The page's one option control, bottom right (experiments-jyc design
@@ -13,11 +14,16 @@ export const PHONE_COUNTS = [1, 2, 4, 6, 9, 12, 16, 24] as const;
 export type StateMode = "score" | PhoneState;
 
 export function Controls({
+  lyric,
   phones,
   mode,
+  onLyric,
   onPhones,
   onMode,
 }: {
+  /** How every phone sets the lyric (phone/index.tsx PhoneLyricStyle). */
+  lyric: LyricStyle;
+  onLyric: (lyric: LyricStyle) => void;
   phones: number;
   mode: StateMode;
   onPhones: (phones: number) => void;
@@ -29,6 +35,17 @@ export function Controls({
     <div className={styles.control} data-parametric-play-control>
       {open ? (
         <div id="part4-phone-options" className={styles.panel} role="group" aria-label="Phones">
+          <p className={styles.heading}>Text size</p>
+          <div className={styles.chips} role="group" aria-label="Text size">
+            {TEXT_SCALES.map((scale) => (
+              <button key={scale} type="button" aria-pressed={lyric.scale === scale} onClick={() => onLyric({ ...lyric, scale })}>
+                {scale}×
+              </button>
+            ))}
+            <button type="button" aria-pressed={lyric.bold} onClick={() => onLyric({ ...lyric, bold: !lyric.bold })}>
+              Bold
+            </button>
+          </div>
           <p className={styles.heading}>Phones</p>
           <div className={styles.chips} role="group" aria-label="Phone count">
             {PHONE_COUNTS.map((count) => (

@@ -157,7 +157,7 @@ function LineState({ seat, lines, replies, shown, reducedMotion, act }: PhoneSta
               return (
                 <div key={entry.key} className={styles.line} data-side="out" data-follow={!head || undefined}>
                   <span className={styles.meta} data-side="out"><span>Read</span><span>{entry.time}</span></span>
-                  <p className={styles.bubble} data-side="out" data-head={head || undefined} data-arriving={index === entries.length - 1 || undefined}>
+                  <p data-lyric className={styles.bubble} data-side="out" data-head={head || undefined} data-arriving={index === entries.length - 1 || undefined}>
                     {entry.text}
                   </p>
                 </div>
@@ -168,7 +168,7 @@ function LineState({ seat, lines, replies, shown, reducedMotion, act }: PhoneSta
                 <span className={styles.avatar} aria-hidden="true" style={{ background: contact.tint }}>{contact.initials}</span>
                 <div className={styles.column}>
                   <div className={styles.line}>
-                    <p className={styles.bubble} data-side="in" data-head>{entry.text}</p>
+                    <p data-lyric className={styles.bubble} data-side="in" data-head>{entry.text}</p>
                     <span className={styles.meta}><span>{entry.time}</span></span>
                   </div>
                 </div>
@@ -188,7 +188,7 @@ function LineState({ seat, lines, replies, shown, reducedMotion, act }: PhoneSta
             <span className={styles.tool} aria-hidden="true"><Glyph name="photo" /></span>
           </>
         )}
-        <label className={styles.field} data-lyric={lyricInField ? true : undefined}>
+        <label className={styles.field} data-typed={lyricInField ? true : undefined}>
           <span className={styles.visuallyHidden}>Message {contact.name}</span>
           {lyricInField ? <span className={styles.typed} aria-hidden="true">{lyricInField}</span> : null}
           <input

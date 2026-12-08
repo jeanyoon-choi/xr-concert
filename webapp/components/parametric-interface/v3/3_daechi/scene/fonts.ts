@@ -23,7 +23,8 @@ const doHyeon = Do_Hyeon({ weight: "400", preload: false, display: "block" });
 const jua = Jua({ weight: "400", preload: false, display: "block" });
 const gasoekOne = Gasoek_One({ weight: "400", preload: false, display: "block" });
 const gothicA1 = Gothic_A1({ weight: "900", preload: false, display: "block" });
-const notoSans = Noto_Sans_KR({ weight: ["700", "900"], preload: false, display: "block" });
+// The variable face (no weight list): one file per slice covers both 700 and 900.
+const notoSans = Noto_Sans_KR({ preload: false, display: "block" });
 const nanumGothic = Nanum_Gothic({ weight: "800", preload: false, display: "block" });
 const nanumMyeongjo = Nanum_Myeongjo({ weight: "800", preload: false, display: "block" });
 const notoSerif = Noto_Serif_KR({ weight: "900", preload: false, display: "block" });

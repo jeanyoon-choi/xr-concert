@@ -11,7 +11,7 @@ import { useLyricCue } from "../timeline/use-lyric-cue";
 import { useSungLines } from "../timeline/use-sung-lines";
 import { Controls, PHONE_COUNTS, type StateMode } from "./controls";
 import { PhoneGrid } from "./grid";
-import { PHONE_HISTORY } from "./phone";
+import { PHONE_HISTORY, PhoneLyricStyle, TEXT_SCALES, type LyricStyle } from "./phone";
 import { usePhoneScore } from "./score";
 import styles from "./field.module.css";
 
@@ -19,7 +19,8 @@ import styles from "./field.module.css";
 // takes the sung line into the interface the score gives its seat — a text
 // thread, a note, a lock-screen notification — so one line is read many ways
 // at once, while each phone stays an ordinary, usable phone. `?phones=` sets
-// the count. The field is a desktop surface, so the phones scale with the
+// the count, `?text=1.5` (1.2, 2) the lyric's size and `?bold=1` its weight
+// (the options control's "Text size"). The field is a desktop surface, so the phones scale with the
 // width of the window. The options control, the play bar (pause, scrub, step
 // by section; Space and the arrow keys) and the play button are page chrome,
 // not interfaces: they sit outside the surface at a fixed size. X hides the
@@ -27,14 +28,21 @@ import styles from "./field.module.css";
 
 const DEFAULT_PHONES = 12;
 
+function query(name: string) {
+  return typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get(name);
+}
+
 export default function Part4Phones() {
   // The surface draws nothing on the server, so reading the query here cannot mismatch its render.
   const [phones, setPhones] = useState(() => {
-    if (typeof window === "undefined") return DEFAULT_PHONES;
-    const requested = Math.round(Number(new URLSearchParams(window.location.search).get("phones")));
+    const requested = Math.round(Number(query("phones")));
     return requested >= 1 ? Math.min(Math.max(...PHONE_COUNTS), requested) : DEFAULT_PHONES;
   });
   const [mode, setMode] = useState<StateMode>("score");
+  const [lyric, setLyric] = useState<LyricStyle>(() => ({
+    scale: TEXT_SCALES.find((scale) => scale === Number(query("text"))) ?? 1,
+    bold: query("bold") === "1",
+  }));
 
   // X hides the page chrome (the play bar and the options control) and brings it back.
   const [chrome, setChrome] = useState(true);
@@ -52,10 +60,12 @@ export default function Part4Phones() {
       {/* The field fills the page above the play bar, or all of it while the chrome is hidden. */}
       <div style={{ position: "fixed", inset: `0 0 ${chrome ? PLAY_BAR_HEIGHT : 0}px 0` }}>
         <DesktopSurface fill="parent">
-          <PhoneField phones={phones} mode={mode} />
+          <PhoneLyricStyle.Provider value={lyric}>
+            <PhoneField phones={phones} mode={mode} />
+          </PhoneLyricStyle.Provider>
         </DesktopSurface>
       </div>
-      {chrome ? <Controls phones={phones} mode={mode} onPhones={setPhones} onMode={setMode} /> : null}
+      {chrome ? <Controls lyric={lyric} phones={phones} mode={mode} onLyric={setLyric} onPhones={setPhones} onMode={setMode} /> : null}
       <PlayBar hidden={!chrome} />
       <PlayOverlay />
     </AudioSongClock>

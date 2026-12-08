@@ -200,6 +200,9 @@
   --bubble: url("/part4/v0/apps/whatsapp/bubble-out-notail@2x.png");
 }
 
+/* An inset of a lyric element is divided by the lyric scale (phone.module.css), so it keeps its place when it grows. */
+.bubble[data-lyric][data-side="out"] { margin-right: calc(15px / var(--lyric-scale, 1)); }
+
 .bubble[data-side="out"][data-tail] { --bubble: url("/part4/v0/apps/whatsapp/bubble-out@2x.png"); }
 
 .bubble[data-side="out"]::before { left: -5px; right: -15px; }

@@ -95,7 +95,7 @@ function Post({ item }: { item: Item }) {
               <ThreadsIcon name="more" size={20} />
             </span>
           </div>
-          <p className={styles.text}>
+          <p data-lyric className={styles.text}>
             {item.text}
             {item.typing ? <span className={styles.caret} /> : null}
           </p>

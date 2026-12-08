@@ -112,12 +112,12 @@ function MessagesState({ seat, lines, replies, shown, reducedMotion, act }: Phon
           ) : null}
           {rows.map((row) =>
             row.kind === "in" ? (
-              <p key={row.key} className={styles.bubble} data-side="in" data-tail={row.tail || undefined} data-arriving={row.arriving || undefined}>
+              <p data-lyric key={row.key} className={styles.bubble} data-side="in" data-tail={row.tail || undefined} data-arriving={row.arriving || undefined}>
                 {row.text}
               </p>
             ) : (
               <div key={row.key} className={styles.outgoing}>
-                <p className={styles.bubble} data-side="out" data-tail={row.tail || undefined}>
+                <p data-lyric className={styles.bubble} data-side="out" data-tail={row.tail || undefined}>
                   {row.text}
                 </p>
                 {row.receipt ? <span className={styles.receipt}>Delivered</span> : null}

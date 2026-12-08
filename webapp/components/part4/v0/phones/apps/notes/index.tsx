@@ -65,12 +65,12 @@ function NotesState({ seat, lines, shown, reducedMotion }: PhoneStateProps) {
       <div ref={bodyRef} className={styles.body}>
         <p className={styles.date}>{DAY} at {formatSongClock(title?.startMs ?? 0)}</p>
         {title ? (
-          <p className={styles.title} data-typing={(title.current && !draft) || undefined}>
+          <p data-lyric className={styles.title} data-typing={(title.current && !draft) || undefined}>
             {title.text}
           </p>
         ) : null}
         {rest.map((line) => (
-          <p key={line.cueIndex} className={styles.line} data-typing={(line.current && !draft) || undefined}>
+          <p data-lyric key={line.cueIndex} className={styles.line} data-typing={(line.current && !draft) || undefined}>
             {line.text}
           </p>
         ))}

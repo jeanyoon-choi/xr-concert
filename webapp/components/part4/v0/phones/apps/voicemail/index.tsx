@@ -97,7 +97,7 @@ function Row({ mail, open, playing, onToggle, onPlay, transcript, typing }: {
       {open ? (
         <div className={styles.detail}>
           <p className={styles.beta}>Transcription Beta</p>
-          <p className={styles.transcript} data-typing={typing || undefined}>{transcript}</p>
+          <p data-lyric className={styles.transcript} data-typing={typing || undefined}>{transcript}</p>
           <p className={styles.feedback}>
             Was this transcription <span>useful</span> or <span>not useful</span>?
           </p>

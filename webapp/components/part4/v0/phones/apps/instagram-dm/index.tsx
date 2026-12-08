@@ -110,6 +110,7 @@ function InstagramDmState({ seat, lines, replies, shown, reducedMotion, act }: P
 
   const bubble = (key: string, side: "in" | "out", text: string, first: boolean, last: boolean, arriving = false) => (
     <p
+      data-lyric
       className={styles.bubble}
       data-side={side}
       data-first={first || undefined}

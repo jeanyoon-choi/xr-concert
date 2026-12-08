@@ -170,13 +170,13 @@ function RedditState({ seat, lines, replies, shown, reducedMotion, act }: PhoneS
             <span className={styles.join}>Join</span>
           </div>
 
-          <h2 className={styles.title}>{title ? title.text : RESTING.title}</h2>
+          <h2 data-lyric className={styles.title}>{title ? title.text : RESTING.title}</h2>
           <span className={styles.flair}>Breakups</span>
           {title ? (
             body.length ? (
               <div className={styles.body}>
                 {body.map((line) => (
-                  <p key={line.cueIndex}>{line.text}</p>
+                  <p data-lyric key={line.cueIndex}>{line.text}</p>
                 ))}
               </div>
             ) : null
@@ -228,7 +228,7 @@ function RedditState({ seat, lines, replies, shown, reducedMotion, act }: PhoneS
                 <span className={styles.dot}>•</span>
                 <span>{comment.age}</span>
               </div>
-              <p className={styles.commentText}>{comment.text}</p>
+              <p data-lyric className={styles.commentText}>{comment.text}</p>
               <div className={styles.commentActions}>
                 <Icon name="overflow-horizontal-fill" className={styles.smallIcon} />
                 <span className={styles.reply}>

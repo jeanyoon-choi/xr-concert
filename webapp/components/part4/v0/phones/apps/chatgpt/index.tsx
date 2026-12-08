@@ -147,12 +147,12 @@ function ChatGptState({ lines, replies, shown, reducedMotion, act }: PhoneStateP
           <div className={styles.turns}>
             {rows.map((row) =>
               row.kind === "user" ? (
-                <p key={row.key} className={styles.user}>
+                <p data-lyric key={row.key} className={styles.user}>
                   {row.text}
                 </p>
               ) : (
                 <div key={row.key} className={styles.assistant}>
-                  <p className={styles.answer} data-streaming={row.streaming || undefined}>
+                  <p data-lyric className={styles.answer} data-streaming={row.streaming || undefined}>
                     {row.text}
                   </p>
                   {row.streaming ? null : (

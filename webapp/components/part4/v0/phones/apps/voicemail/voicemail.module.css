@@ -138,6 +138,13 @@
   overflow-wrap: anywhere;
 }
 
+/* Scaled (the page's text size): the scale multiplies a footnote-sized
+   transcript, so it stays a transcript and not a headline. */
+:global([data-lyric-scaled]) .transcript {
+  font: 400 13px/17px var(--ios-font);
+  letter-spacing: -0.08px;
+}
+
 .transcript[data-typing]::after {
   content: "";
   display: inline-block;

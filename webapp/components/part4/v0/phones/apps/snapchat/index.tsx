@@ -138,7 +138,7 @@ function SnapchatState({ seat, lines, replies, shown, reducedMotion, act }: Phon
             <div key={group.key} className={styles.group} data-kind={group.kind}>
               <p className={styles.sender}>{group.kind === "me" ? "ME" : name}</p>
               {group.items.map((item) => (
-                <p key={item.key} className={styles.chat} data-arriving={(item.kind === "them" && item.arriving) || undefined}>
+                <p data-lyric key={item.key} className={styles.chat} data-arriving={(item.kind === "them" && item.arriving) || undefined}>
                   {item.text}
                 </p>
               ))}

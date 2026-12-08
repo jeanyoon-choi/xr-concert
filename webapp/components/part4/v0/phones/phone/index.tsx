@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { createContext, memo, useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { SungLine } from "../../song/lines";
 import { PhoneSurface } from "../../surface";
 import type { PhoneState } from "../states";
@@ -20,6 +20,17 @@ import styles from "./phone.module.css";
 
 /** Lines a phone needs: the longest history any state keeps. */
 export const PHONE_HISTORY = Math.max(...Object.values(PHONE_STATES).map((state) => state.history));
+
+/**
+ * How every phone sets the lyric (the options control's "Text size"). Only the
+ * element holding the lyric changes (an app marks it `data-lyric`): at a scale
+ * other than 1 its type and its own bubble or box grow together, and `bold`
+ * sets it in bold. The rest of the interface keeps its size. Applied here, for
+ * every app at once (phone.module.css); no app knows the values.
+ */
+export type LyricStyle = { readonly scale: number; readonly bold: boolean };
+export const PhoneLyricStyle = createContext<LyricStyle>({ scale: 1, bold: false });
+export const TEXT_SCALES = [1, 1.2, 1.5, 2] as const;
 
 type Props = {
   seat: number;
@@ -126,6 +137,7 @@ function PhoneView({ seat, width, lines, app, upcoming, locked, lineKey, clock, 
   const lockShown = locked && !openedNow;
   const appShown = openedNow && openedNow !== "lock" ? openedNow : app;
   const status = useMemo(() => statusOf(seat), [seat]);
+  const lyric = useContext(PhoneLyricStyle);
 
   // The line a reply follows is read when the reply is sent, so `act` keeps
   // its identity while the line is typed.
@@ -164,7 +176,13 @@ function PhoneView({ seat, width, lines, app, upcoming, locked, lineKey, clock, 
 
   return (
     <PhoneSurface width={width}>
-    <div className={styles.phone} style={{ "--move-ms": `${MOVE_MS}ms` } as CSSProperties} data-reduced-motion={reducedMotion || undefined}>
+    <div
+      className={styles.phone}
+      style={{ "--move-ms": `${MOVE_MS}ms`, "--lyric-scale": lyric.scale } as CSSProperties}
+      data-lyric-scaled={lyric.scale !== 1 || undefined}
+      data-lyric-bold={lyric.bold || undefined}
+      data-reduced-motion={reducedMotion || undefined}
+    >
       <div className={styles.glass}>
         <Slide id={appShown} next={upcoming && !openedNow ? { id: upcoming, node: renderApp(upcoming, false) } : null}>
           {renderApp(appShown, !lockShown)}

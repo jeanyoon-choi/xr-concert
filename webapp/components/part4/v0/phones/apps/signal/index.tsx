@@ -150,6 +150,7 @@ function SignalState({ seat, lines, replies, clock, shown, reducedMotion, act }:
           </p>
           {rows.map((row) => (
             <div
+              data-lyric
               key={row.key}
               className={styles.bubble}
               data-side={row.kind}
@@ -158,7 +159,7 @@ function SignalState({ seat, lines, replies, clock, shown, reducedMotion, act }:
               data-arriving={(row.kind === "in" && row.arriving) || undefined}
             >
               <span className={styles.body}>{row.text}</span>
-              <span className={styles.footer}>
+              <span data-lyric-keep className={styles.footer}>
                 {row.time}
                 <Icon name={timerIcon(row.timer)} className={styles.messageTimer} />
                 {row.kind === "out" ? <Icon name={row.read ? "messagestatus-read" : "messagestatus-delivered"} className={styles.status} /> : null}

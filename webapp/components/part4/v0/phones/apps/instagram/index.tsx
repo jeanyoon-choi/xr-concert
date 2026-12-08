@@ -196,14 +196,14 @@ function InstagramState({ seat, lines, replies, shown, reducedMotion, act }: Pho
           </div>
 
           <div className={styles.copy}>
-            <p className={styles.caption}>
+            <p data-lyric className={styles.caption}>
               <b>{POST_ACCOUNT}</b> <span data-typing={captionTyping || undefined}>{caption ?? PRIOR_CAPTION}</span>
             </p>
             <button type="button" className={styles.viewAll} onClick={() => setSheet(true)}>
               View all {commentCount.toLocaleString("en-US")} comments
             </button>
             {comments.slice(0, HISTORY_PREVIEW).map((comment) => (
-              <p key={comment.key} className={styles.preview} data-arriving={(comment.arriving && motion) || undefined}>
+              <p data-lyric key={comment.key} className={styles.preview} data-arriving={(comment.arriving && motion) || undefined}>
                 <b>{comment.author}</b> {comment.text}
               </p>
             ))}
@@ -234,7 +234,7 @@ function InstagramState({ seat, lines, replies, shown, reducedMotion, act }: Pho
                 <p className={styles.meta}>
                   <b>{comment.author}</b> <span>{comment.age}</span>
                 </p>
-                <p className={styles.body}>{comment.text}</p>
+                <p data-lyric className={styles.body}>{comment.text}</p>
                 <span className={styles.reply}>Reply</span>
               </div>
               <button

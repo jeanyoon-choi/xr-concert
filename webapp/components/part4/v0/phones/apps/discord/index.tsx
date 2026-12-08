@@ -86,7 +86,7 @@ function Message({ post, grouped }: { post: Post; grouped: boolean }) {
             <time>Today at {post.time}</time>
           </p>
         )}
-        <p className={styles.text}>{post.text}</p>
+        <p data-lyric className={styles.text}>{post.text}</p>
       </div>
     </article>
   );

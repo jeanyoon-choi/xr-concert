@@ -62,6 +62,14 @@
   letter-spacing: 0.36px;
 }
 
+/* Scaled (the page's text size): the first line is Body like the rest, so
+   every line is one size. */
+:global([data-lyric-scaled]) .title {
+  margin-bottom: 0;
+  font: 400 17px/22px var(--ios-font);
+  letter-spacing: -0.41px;
+}
+
 .line {
   font: 400 17px/22px var(--ios-font);
   letter-spacing: -0.41px;

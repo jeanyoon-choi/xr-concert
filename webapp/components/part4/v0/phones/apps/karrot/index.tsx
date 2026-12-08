@@ -225,7 +225,7 @@ function KarrotState({ seat, lines, replies, shown, reducedMotion, act }: PhoneS
                       <time className={styles.time}>{entry.time}</time>
                     </span>
                   ) : null}
-                  <p className={styles.bubble} data-side="out">
+                  <p data-lyric className={styles.bubble} data-side="out">
                     {entry.text}
                   </p>
                 </div>
@@ -234,7 +234,7 @@ function KarrotState({ seat, lines, replies, shown, reducedMotion, act }: PhoneS
             return (
               <div key={entry.key} className={styles.incoming} data-head={head || undefined}>
                 {head ? <Profile /> : <span className={styles.profileGap} />}
-                <p className={styles.bubble} data-side="in" data-typing={entry.typing || undefined}>
+                <p data-lyric className={styles.bubble} data-side="in" data-typing={entry.typing || undefined}>
                   {entry.text}
                 </p>
                 {tail ? <time className={styles.time}>{entry.time}</time> : null}

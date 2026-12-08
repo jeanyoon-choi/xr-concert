@@ -179,7 +179,7 @@ function NaverState({ seat, lines, replies, shown, reducedMotion, act }: PhoneSt
 
         <div className={styles.question}>
           <span className={styles.tag}>Q&amp;A</span>
-          <h2 className={styles.title}>
+          <h2 data-lyric className={styles.title}>
             {first ? first.text : REST.title}
           </h2>
           <div className={styles.userInfo}>
@@ -191,7 +191,7 @@ function NaverState({ seat, lines, replies, shown, reducedMotion, act }: PhoneSt
             body.length > 0 ? (
               <div className={styles.detail}>
                 {body.map((line) => (
-                  <p key={line.cueIndex}>{line.text}</p>
+                  <p data-lyric key={line.cueIndex}>{line.text}</p>
                 ))}
               </div>
             ) : null

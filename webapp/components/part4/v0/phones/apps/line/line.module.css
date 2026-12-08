@@ -259,7 +259,7 @@
   50% { opacity: 0; }
 }
 
-.field[data-lyric] input {
+.field[data-typed] input {
   position: absolute;
   inset: 0;
   height: auto;

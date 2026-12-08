@@ -222,7 +222,7 @@ function KakaoTalkState({ seat, lines, replies, shown, reducedMotion, act }: Pho
                 <div key={entry.key} className={styles.outgoing} data-follow={!head || undefined}>
                   <div className={styles.line} data-side="out">
                     <Meta unread={entry.unread} time={entry.time} side="out" />
-                    <p className={styles.bubble} data-side="out" data-head={head || undefined}>
+                    <p data-lyric className={styles.bubble} data-side="out" data-head={head || undefined}>
                       {entry.text}
                     </p>
                   </div>
@@ -235,7 +235,7 @@ function KakaoTalkState({ seat, lines, replies, shown, reducedMotion, act }: Pho
                 <div className={styles.column}>
                   <span className={styles.name}>{entry.friend.name}</span>
                   <div className={styles.line}>
-                    <p className={styles.bubble} data-side="in" data-head data-arriving={entry.arriving || undefined}>
+                    <p data-lyric className={styles.bubble} data-side="in" data-head data-arriving={entry.arriving || undefined}>
                       {entry.text}
                     </p>
                     <Meta unread={entry.unread} time={entry.time} side="in" />

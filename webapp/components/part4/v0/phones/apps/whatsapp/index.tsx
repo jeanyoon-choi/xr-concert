@@ -136,12 +136,12 @@ function WhatsAppState({ seat, lines, replies, clock, shown, reducedMotion, act 
           {firstLine ? <p className={styles.day}><span>Today</span></p> : null}
           {rows.map((row) =>
             row.kind === "in" ? (
-              <p key={row.key} className={styles.bubble} data-side="in" data-tail={row.tail || undefined} data-arriving={row.arriving || undefined}>
+              <p data-lyric key={row.key} className={styles.bubble} data-side="in" data-tail={row.tail || undefined} data-arriving={row.arriving || undefined}>
                 {row.text}
                 <Meta time={row.time} />
               </p>
             ) : (
-              <p key={row.key} className={styles.bubble} data-side="out" data-tail={row.tail || undefined}>
+              <p data-lyric key={row.key} className={styles.bubble} data-side="out" data-tail={row.tail || undefined}>
                 {row.text}
                 <Meta time={row.time} status={row.read ? "read" : "delivered"} />
               </p>
@@ -197,8 +197,8 @@ function Meta({ time, status }: { time: string; status?: "delivered" | "read" })
   );
   return (
     <>
-      <span className={styles.metaSpace} aria-hidden="true">{content}</span>
-      <span className={styles.meta}>{content}</span>
+      <span data-lyric-keep className={styles.metaSpace} aria-hidden="true">{content}</span>
+      <span data-lyric-keep className={styles.meta}>{content}</span>
     </>
   );
 }

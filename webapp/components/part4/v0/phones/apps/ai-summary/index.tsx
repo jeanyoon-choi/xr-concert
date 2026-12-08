@@ -94,7 +94,7 @@ function AiSummaryState({ seat, lines, clock, shown, act }: PhoneStateProps) {
             </span>
             <span className={styles.title}>{contact.name}</span>
             <span className={styles.age}>{newest ? "now" : "22h ago"}</span>
-            <span className={styles.body}>
+            <span data-lyric className={styles.body}>
               <Glyph name="summary" />
               {summary}
             </span>

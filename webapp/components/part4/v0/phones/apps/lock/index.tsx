@@ -36,7 +36,7 @@ function Card({ notice, age }: { notice: Notice; age: string }) {
       </span>
       <span className={styles.title}>{notice.title}</span>
       <span className={styles.age}>{age}</span>
-      <span className={styles.body}>{notice.body}</span>
+      <span data-lyric className={styles.body}>{notice.body}</span>
     </span>
   );
 }

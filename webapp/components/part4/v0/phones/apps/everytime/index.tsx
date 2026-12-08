@@ -196,11 +196,11 @@ function EverytimeState({ seat, lines, replies, shown, reducedMotion, act }: Pho
               <time>{postTime}</time>
             </div>
           </div>
-          <h1 className={styles.title} data-typing={(!resting && postLines.length === 1 && lines[0]!.current) || undefined}>
+          <h1 data-lyric className={styles.title} data-typing={(!resting && postLines.length === 1 && lines[0]!.current) || undefined}>
             {title}
           </h1>
           {body.length > 0 ? (
-            <p className={styles.body}>
+            <p data-lyric className={styles.body}>
               {body.map((text, index) => (
                 <span key={index}>
                   {text}
@@ -263,7 +263,7 @@ function EverytimeState({ seat, lines, replies, shown, reducedMotion, act }: Pho
                       </span>
                     </span>
                   </div>
-                  <p className={styles.commentText}>{comment.text}</p>
+                  <p data-lyric className={styles.commentText}>{comment.text}</p>
                   <div className={styles.commentMeta}>
                     <time>{comment.time}</time>
                     {comment.likes > 0 ? (

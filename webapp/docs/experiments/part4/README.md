@@ -4,6 +4,32 @@ The concert's part 4. Code: `components/part4/<version>/`. Song: ROSÉ, “toxic
 
 Like the parametric-interface archive it is standalone: no socket events, relay or server state. Phones on one page share one clock.
 
+## Versions
+
+| Version | Date | State |
+| --- | --- | --- |
+| v0 | 2026-11-17 | The base: v4's phones rebuilt. |
+| v1 | 2026-11-17 | Failed (user, 2026-12-08): the section-by-section staging was too much direction. Kept as it is; not continued. |
+| v2 | 2026-12-08 | A copy of v0 with a layout option. Where work continues. |
+
+## v2 (2026-12-08)
+
+`/part4/v2`, `/part4/v2/phones`. Code: `components/part4/v2/`, a whole copy of v0 as it stood (with its Text size option); images are v0's (`public/part4/v0`). Everything under v0 below holds, except:
+
+- **Layout** (options control; `?layout=screens`), `phones/layout.ts` `fitField`:
+  - **Phones** (default): v0's field, whole phones fitted inside it.
+  - **Screens** (after experiments-jyc goldfishes `pc/2d-mobiles/3` and `/4`): no phone. No bezel, status bar, island or home indicator; square corners; the top 54 pt of each glass, where the status bar was, is cut. The screens touch with no gap, at the scale the chosen phone count would have had as whole phones, in as many columns and rows as cover the field; what runs over is cut by the field's edge. So "Phones" sets the size and more screens than that are shown (12 gives 27 on a 1440 × 836 field, by arithmetic).
+- **Messages** (options control; `?direction=sent`), `phones/apps/types.ts` `Direction`: who says the lyric in a chat with one other person. v0 mixed the two across apps (Messages received, LINE sent). Here every chat app follows one option, so a field never mixes them:
+  - **Received** (default): the other person sends each line to this phone.
+  - **Sent**: the phone's owner sends each line. In Messages, WhatsApp, Instagram DM, Signal, Snapchat, KakaoTalk, 당근 and Discord the line is typed in the composer and lands as an outgoing message once sung (`phones/apps/compose.tsx`); Telegram edits its own outgoing message; Messenger unsends its own; LINE is as v0.
+  - Each app keeps its own idea in both (WhatsApp lands whole, Telegram edits, Messenger unsends, Signal and Snapchat delete). What the participant sends is always outgoing.
+  - Not covered: the AI chats (ChatGPT still alternates prompt and answer; Gemini and Character.AI answer), and the lock screen, whose notifications are always received.
+- **Every chat is 1:1** (user, 2026-12-08). KakaoTalk was a four-person group room and Discord a server channel; both are now a room with the seat's ex (Discord a direct message). Their lock-screen notifications follow.
+- **Type**: one iOS stack for every app, declared once (`phones/phone/phone.module.css`), and an app's own face only where it ships one, always falling back to the iOS stack: Google Sans for google.com in Safari and for Gemini (they fell back to Helvetica Neue and to the system face), TikTok Sans for TikTok (it fell back to a generic sans).
+- The score's preload stagger is 40 ms a seat or 600 ms over all seats, whichever is closer, so the last seat still mounts its next app before the move (v0 stops preloading from seat 18).
+
+Not checked: nothing of v2 was seen in a browser (2026-12-08). Open: the sent mode of each app, the typed line in each composer, the 1:1 KakaoTalk and Discord rooms and the type changes, all by eye; whether any app keeps something in the cut band; hairlines between screens at fractional sizes; frame rate with 50 or more screens.
+
 ## v0 (2026-11-17)
 
 A rebuild of the phones of [parametric-interface v4](../parametric-interface/v4.md) as the base for part 4's iterations. What each phone app shows, and when, is v4's and is described there. v0 changes how the code is organised and how everything is sized.
@@ -41,6 +67,7 @@ Every interface is drawn once, at design points, and shown at the width it is gi
 - Inside a surface, `1px` is one design point and `100cqw` / `100cqh` are the sheet. Nothing below a surface uses `vw`/`vh`, `position: fixed`, a width media query or `window.innerWidth`. Code that needs the sheet's size reads `useSurface()`.
 
 - Page chrome is not an interface. The options control and the play button sit outside the surface in real pixels (16 px text, 44 px targets) and are the same size in any window.
+- Text size (v0 and v1 options control; `?text=1.2|1.5|2`, `?bold=1`): only the element an app marks `data-lyric` is zoomed or set bold (`phones/phone/phone.module.css`); `data-lyric-keep` inside it (a bubble's time stamp) keeps its size. In v0, Safari, Photos, hard-coded earlier messages and the lyric typed into a Line or ChatGPT composer are not marked.
 
 To add an interface, draw it at 1440 points (desktop) or 390 × 844 (phone) with plain `px`, and it is responsive.
 

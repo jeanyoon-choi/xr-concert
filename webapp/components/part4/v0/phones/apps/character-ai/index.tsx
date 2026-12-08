@@ -156,7 +156,7 @@ function CharacterAiState({ lines, replies, shown, reducedMotion, act }: PhoneSt
           </div>
           {rows.map((row, index) =>
             row.kind === "me" ? (
-              <p key={row.key} className={styles.me}>
+              <p data-lyric key={row.key} className={styles.me}>
                 <Styled text={row.text} />
               </p>
             ) : (
@@ -168,7 +168,7 @@ function CharacterAiState({ lines, replies, shown, reducedMotion, act }: PhoneSt
                     <span className={styles.tag}>c.ai</span>
                   </p>
                   <div className={styles.charRow}>
-                    <p className={styles.bubble} data-streaming={row.streaming || undefined}>
+                    <p data-lyric className={styles.bubble} data-streaming={row.streaming || undefined}>
                       <Styled text={row.text} />
                     </p>
                     {index === latestChar && !row.streaming ? (

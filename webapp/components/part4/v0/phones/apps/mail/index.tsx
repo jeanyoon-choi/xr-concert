@@ -90,14 +90,14 @@ function MailState({ seat, lines, replies, shown, reducedMotion, act }: PhoneSta
           </p>
           <p className={styles.field}>
             <span className={styles.key}>Subject:</span>
-            <span className={styles.subject} data-typing={(subject?.current && !draft) || (!subject && !draft) || undefined}>
+            <span data-lyric className={styles.subject} data-typing={(subject?.current && !draft) || (!subject && !draft) || undefined}>
               {subject?.text}
             </span>
           </p>
 
           <div className={styles.body}>
             {paragraphs.map((paragraph) => (
-              <p key={paragraph.key} className={styles.paragraph} data-typing={paragraph.typing || undefined}>
+              <p data-lyric key={paragraph.key} className={styles.paragraph} data-typing={paragraph.typing || undefined}>
                 {paragraph.text}
               </p>
             ))}

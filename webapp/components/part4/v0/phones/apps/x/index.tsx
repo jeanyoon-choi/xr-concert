@@ -94,7 +94,7 @@ function Post({ author, row, down, up }: { author: Author; row: Row; down: boole
             <XIcon name="more" size={17} />
           </span>
         </div>
-        <p className={styles.text}>{row.text}</p>
+        <p data-lyric className={styles.text}>{row.text}</p>
         <div className={styles.actions}>
           <Action icon="reply" count={s % 3} label="Reply" />
           <Action icon="repost" count={s % 4 === 0 ? 1 : 0} label="Repost" />
@@ -203,7 +203,7 @@ function XState({ seat, lines, replies, shown, reducedMotion, act }: PhoneStateP
           <label className={styles.field}>
             <span className={styles.hidden}>Post your reply</span>
             {!typing && current ? (
-              <span className={styles.lyric} aria-hidden="true">
+              <span data-lyric className={styles.lyric} aria-hidden="true">
                 {current.text}
                 <span className={styles.caret} />
               </span>

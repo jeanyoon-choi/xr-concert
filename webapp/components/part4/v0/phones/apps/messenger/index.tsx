@@ -96,10 +96,14 @@ function MessengerState({ seat, lines, replies, shown, reducedMotion, act }: Pho
   // The gradient belongs to the screen: each outgoing bubble shows the slice behind it.
   const paint = useCallback(() => {
     const thread = threadRef.current;
-    if (!thread) return;
-    const offset = thread.offsetTop - thread.scrollTop;
+    const glass = thread?.parentElement?.getBoundingClientRect();
+    if (!thread || !glass || glass.height === 0) return;
+    const scale = Number.parseFloat(getComputedStyle(thread).getPropertyValue("--lyric-scale")) || 1;
     for (const bubble of thread.querySelectorAll<HTMLElement>("[data-gradient]")) {
-      bubble.style.backgroundPosition = `0 ${-(offset + bubble.offsetTop)}px`;
+      const zoom = bubble.hasAttribute("data-lyric") ? scale : 1;
+      const top = ((bubble.getBoundingClientRect().top - glass.top) / glass.height) * 844;
+      bubble.style.backgroundSize = `${390 / zoom}px ${844 / zoom}px`;
+      bubble.style.backgroundPosition = `0 ${-top / zoom}px`;
     }
   }, []);
 
@@ -171,14 +175,14 @@ function MessengerState({ seat, lines, replies, shown, reducedMotion, act }: Pho
                       {contact.initials}
                     </span>
                   )}
-                  <p className={styles.bubble} data-side="in" {...shape}>
+                  <p data-lyric className={styles.bubble} data-side="in" {...shape}>
                     {row.text}
                   </p>
                 </div>
               );
             } else if (row.kind === "out") {
               body = (
-                <p key={row.key} className={styles.bubble} data-side="out" data-gradient data-arriving={(row.arriving && !reducedMotion) || undefined} {...shape}>
+                <p data-lyric key={row.key} className={styles.bubble} data-side="out" data-gradient data-arriving={(row.arriving && !reducedMotion) || undefined} {...shape}>
                   {row.text}
                 </p>
               );

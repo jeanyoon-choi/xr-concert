@@ -134,7 +134,7 @@ function GeminiState({ seat, lines, replies, shown, reducedMotion, act }: PhoneS
         <div className={styles.turns}>
           {turns.map((turn) =>
             turn.kind === "user" ? (
-              <p key={turn.key} className={styles.user}>
+              <p data-lyric key={turn.key} className={styles.user}>
                 {turn.text}
               </p>
             ) : (
@@ -148,7 +148,7 @@ function GeminiState({ seat, lines, replies, shown, reducedMotion, act }: PhoneS
                 </div>
                 <div className={styles.answer}>
                   {turn.paragraphs.map((paragraph, index) => (
-                    <p key={paragraph.key} data-streaming={(turn.streaming && index === turn.paragraphs.length - 1) || undefined}>
+                    <p data-lyric key={paragraph.key} data-streaming={(turn.streaming && index === turn.paragraphs.length - 1) || undefined}>
                       {paragraph.text}
                     </p>
                   ))}

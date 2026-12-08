@@ -119,7 +119,7 @@ function TikTokState({ seat, lines, replies, shown, reducedMotion, act }: PhoneS
           <img className={styles.video} src={STILL} alt="" draggable={false} />
           <div className={styles.shade} aria-hidden="true" />
           {caption ? (
-            <p className={styles.autoCaption} aria-live="off">
+            <p data-lyric className={styles.autoCaption} aria-live="off">
               <span>{caption}</span>
             </p>
           ) : null}
@@ -237,7 +237,7 @@ function TikTokState({ seat, lines, replies, shown, reducedMotion, act }: PhoneS
                   <Avatar initials="Y" tint="#c4c5c9" size="small" />
                   <div className={styles.commentBody}>
                     <strong>you</strong>
-                    <p>{reply.text}</p>
+                    <p data-lyric>{reply.text}</p>
                     <small>
                       Just now<span>Reply</span>
                     </small>

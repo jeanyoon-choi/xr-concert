@@ -188,7 +188,7 @@ function TelegramState({ seat, lines, replies, clock, shown, reducedMotion, act 
  */
 function Bubble({ side, first, last, text, meta }: { side: "in" | "out"; first: boolean; last: boolean; text: string; meta: ReactNode }) {
   return (
-    <p className={styles.bubble} data-side={side} data-first={first || undefined} data-last={last || undefined}>
+    <p data-lyric className={styles.bubble} data-side={side} data-first={first || undefined} data-last={last || undefined}>
       {last ? (
         <svg className={styles.tail} aria-hidden="true" viewBox="16.5 15.5 23 18" width="23" height="18">
           <path d="M33 16v8.5a11.5 10.5 0 0 0 4.73 8.5h-.23q-7.7 0-11 -2.76" fill="none" stroke="rgb(0 0 0 / 0.2)" strokeWidth="1" />
@@ -216,8 +216,8 @@ function Meta({ time, edited, status }: { time: string; edited?: boolean; status
   );
   return (
     <>
-      <span className={styles.metaSpace} aria-hidden="true">{content}</span>
-      <span className={styles.meta}>{content}</span>
+      <span data-lyric-keep className={styles.metaSpace} aria-hidden="true">{content}</span>
+      <span data-lyric-keep className={styles.meta}>{content}</span>
     </>
   );
 }

@@ -217,7 +217,7 @@ function BlindState({ seat, lines, replies, shown, reducedMotion, act }: PhoneSt
   const renderComment = (comment: Comment) => (
     <div key={comment.key} className={styles.comment}>
       <Name tag={comment.tag} op={comment.op} />
-      <p className={styles.commentText}>{comment.text}</p>
+      <p data-lyric className={styles.commentText}>{comment.text}</p>
       <div className={styles.info}>
         <span>
           <Icon name="date" />
@@ -261,7 +261,7 @@ function BlindState({ seat, lines, replies, shown, reducedMotion, act }: PhoneSt
             <span className={styles.topicDot} aria-hidden="true" />
             <span className={styles.follow}>팔로우</span>
           </h2>
-          <h1 className={styles.title}>{title}</h1>
+          <h1 data-lyric className={styles.title}>{title}</h1>
           <Name tag={writer} op={false} />
           <div className={styles.info} data-head>
             <span>
@@ -285,7 +285,7 @@ function BlindState({ seat, lines, replies, shown, reducedMotion, act }: PhoneSt
 
         <div className={styles.contents}>
           {body.length > 0 ? (
-            <p className={styles.text}>
+            <p data-lyric className={styles.text}>
               {body.map((text, index) => (
                 <span key={index}>
                   {text}

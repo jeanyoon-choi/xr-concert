@@ -89,9 +89,10 @@
 /* Auto-captions: centred white text on a dark rounded backing, one box per line. */
 .autoCaption {
   position: absolute;
-  left: 40px;
-  right: 40px;
-  bottom: 196px;
+  /* Insets of a lyric element are divided by the lyric scale (phone.module.css), so it keeps its place when it grows. */
+  left: calc(40px / var(--lyric-scale, 1));
+  right: calc(40px / var(--lyric-scale, 1));
+  bottom: calc(196px / var(--lyric-scale, 1));
   text-align: center;
   font-size: 17px;
   line-height: 25px;

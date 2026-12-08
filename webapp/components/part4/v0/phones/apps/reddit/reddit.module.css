@@ -211,7 +211,8 @@
 }
 
 .commentText {
-  margin: 4px 0 0 30px;
+  /* An inset of a lyric element is divided by the lyric scale (phone.module.css), so it keeps its place when it grows. */
+  margin: 4px 0 0 calc(30px / var(--lyric-scale, 1));
   color: #0f1a1c;
   font: 400 14px/20px var(--ios-font);
   overflow-wrap: anywhere;

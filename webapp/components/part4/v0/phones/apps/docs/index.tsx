@@ -102,7 +102,7 @@ function DocsState({ seat, lines, replies, shown, reducedMotion, act }: PhoneSta
           </p>
         ))}
         {paragraphs.map((paragraph, index) => (
-          <p key={paragraph.key} className={styles.paragraph} data-caret={(index === paragraphs.length - 1 && caret) || undefined}>
+          <p data-lyric key={paragraph.key} className={styles.paragraph} data-caret={(index === paragraphs.length - 1 && caret) || undefined}>
             {paragraph.text}
           </p>
         ))}
