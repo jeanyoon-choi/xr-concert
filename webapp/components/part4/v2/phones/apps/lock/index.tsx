@@ -2,8 +2,8 @@
 
 import { memo } from "react";
 import { SONG_DATE } from "../../../clock/wall-clock";
-import type { PhoneState } from "../../states";
-import type { PhoneStateProps } from "../types";
+import type { PhoneApp } from "../groups";
+import type { PhoneAppProps } from "../types";
 import { wallpaperOf } from "../../wallpapers";
 import { noticeOf, type Notice } from "./notify";
 import styles from "./lock.module.css";
@@ -57,8 +57,8 @@ function MessagesIcon() {
   );
 }
 
-function LockState({ seat, lines, clock, shown, act, source }: PhoneStateProps) {
-  const app: PhoneState = source && source !== "lock" ? source : "messages";
+function LockApp({ seat, lines, clock, shown, act, source }: PhoneAppProps) {
+  const app: PhoneApp = source && source !== "lock" ? source : "messages";
   const newest = lines.at(-1);
   // The group: the newest notification in front, up to two tucked beneath.
   const tucked = Math.min(2, lines.length - 1);
@@ -98,4 +98,4 @@ function LockState({ seat, lines, clock, shown, act, source }: PhoneStateProps) 
   );
 }
 
-export default memo(LockState);
+export default memo(LockApp);

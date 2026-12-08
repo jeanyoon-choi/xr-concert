@@ -5,12 +5,12 @@
 // draws its own icon; Notes never notifies, so a Notes seat hears Messages.
 
 import type { SungLine } from "../../../song/lines";
-import type { PhoneState } from "../../states";
+import type { PhoneApp } from "../groups";
 import { contactFor } from "../types";
 
 export type Notice = {
   /** The app the notification opens. */
-  readonly state: PhoneState;
+  readonly state: PhoneApp;
   /** Icon path, or null for Messages' drawn icon. */
   readonly icon: string | null;
   readonly title: string;
@@ -24,7 +24,7 @@ const handle = (name: string) => name.toLowerCase().replace(/[^a-z]/g, "");
 const KAKAO_EXES = ["지민", "수아", "현우", "예린", "도윤", "하은"] as const;
 const HANDLES = ["hana__lee", "jiwoo.k", "kai_wnd", "priya_dsouza", "ellie.jpg", "oskar.lb"] as const;
 
-export function noticeOf(state: PhoneState, seat: number, line: SungLine): Notice {
+export function noticeOf(state: PhoneApp, seat: number, line: SungLine): Notice {
   const { name } = contactFor(seat);
   const text = line.text;
   const other = HANDLES[(line.cueIndex + seat) % HANDLES.length]!;

@@ -2,7 +2,7 @@
 
 import { memo, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { formatSongClock } from "../../../clock/wall-clock";
-import { contactFor, type PhoneStateProps } from "../types";
+import { contactFor, type PhoneAppProps } from "../types";
 import styles from "./whatsapp.module.css";
 import { follow } from "../follow";
 import { TypedLyric, typedField } from "../compose";
@@ -40,7 +40,7 @@ function Icon({ name, className }: { name: string; className: string }) {
   return <span aria-hidden="true" className={className} style={{ ["--src" as string]: `url(${PREFIX}/${name}@2x.png)` }} />;
 }
 
-function WhatsAppState({ direction, seat, lines, replies, clock, shown, reducedMotion, act }: PhoneStateProps) {
+function WhatsAppApp({ direction, seat, lines, replies, clock, shown, reducedMotion, act }: PhoneAppProps) {
   const sent = direction === "sent";
   const contact = contactFor(seat);
   const [draft, setDraft] = useState("");
@@ -212,4 +212,4 @@ function Meta({ time, status }: { time: string; status?: "delivered" | "read" })
   );
 }
 
-export default memo(WhatsAppState);
+export default memo(WhatsAppApp);

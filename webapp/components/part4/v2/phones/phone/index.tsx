@@ -3,8 +3,8 @@
 import { createContext, memo, useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { SungLine } from "../../song/lines";
 import { PhoneSurface } from "../../surface";
-import type { PhoneState } from "../states";
-import { PHONE_STATES } from "../apps/registry";
+import type { PhoneApp } from "../apps/groups";
+import { PHONE_APPS } from "../apps/registry";
 import type { Direction, PhoneAction, Reply } from "../apps/types";
 import { MOVE_MS } from "../score";
 import styles from "./phone.module.css";
@@ -19,7 +19,7 @@ import styles from "./phone.module.css";
 // which shows it at whatever width the phone is given.
 
 /** Lines a phone needs: the longest history any state keeps. */
-export const PHONE_HISTORY = Math.max(...Object.values(PHONE_STATES).map((state) => state.history));
+export const PHONE_HISTORY = Math.max(...Object.values(PHONE_APPS).map((state) => state.history));
 
 /**
  * How every phone sets the lyric (the options control's "Text size"). Only the
@@ -37,16 +37,14 @@ export const PhoneDirection = createContext<Direction>("received");
 
 type Props = {
   seat: number;
-  /** Only the glass: no bezel, status bar, island or home indicator, square corners (the "screens" layout). */
-  bare: boolean;
   /** The width the phone is shown at, in the points of the surface it sits on. */
   width: number;
   /** The sung lines, oldest first, at most PHONE_HISTORY; shared by every phone. */
   lines: readonly SungLine[];
   /** The app the phone is in. */
-  app: PhoneState;
+  app: PhoneApp;
   /** The app it will move to next, mounted out of sight ahead of the move (null: none coming). */
-  upcoming: PhoneState | null;
+  upcoming: PhoneApp | null;
   /** Whether a lock line is being sung. */
   locked: boolean;
   /** Changes with each line: an app opened from the lock screen holds until then. */
@@ -134,9 +132,9 @@ function Slide({ id, children, next }: { id: string; children: ReactNode; next: 
   );
 }
 
-function PhoneView({ seat, bare, width, lines, app, upcoming, locked, lineKey, clock, reducedMotion }: Props) {
+function PhoneView({ seat, width, lines, app, upcoming, locked, lineKey, clock, reducedMotion }: Props) {
   const [replies, setReplies] = useState<readonly Reply[]>([]);
-  const [opened, setOpened] = useState<{ lineKey: string; state: PhoneState } | null>(null);
+  const [opened, setOpened] = useState<{ lineKey: string; state: PhoneApp } | null>(null);
   const openedNow = opened && opened.lineKey === lineKey ? opened.state : null;
   // A notification tapped on the lock screen unlocks into its app.
   const lockShown = locked && !openedNow;
@@ -165,20 +163,20 @@ function PhoneView({ seat, bare, width, lines, app, upcoming, locked, lineKey, c
     [lineKey],
   );
 
-  const slice = (state: PhoneState) => {
-    const { history } = PHONE_STATES[state];
+  const slice = (state: PhoneApp) => {
+    const { history } = PHONE_APPS[state];
     return lines.length > history ? lines.slice(-history) : lines;
   };
-  const renderApp = (state: PhoneState, shown: boolean) => {
-    const { Screen } = PHONE_STATES[state];
+  const renderApp = (state: PhoneApp, shown: boolean) => {
+    const { Screen } = PHONE_APPS[state];
     return (
       <div className={styles.layer} data-state={state} data-shown={shown || undefined}>
         <Screen direction={direction} seat={seat} lines={slice(state)} replies={replies} clock={clock} shown={shown} reducedMotion={reducedMotion} act={act} />
       </div>
     );
   };
-  const { Screen: Lock } = PHONE_STATES.lock;
-  const tone = PHONE_STATES[lockShown ? "lock" : appShown].statusTone;
+  const { Screen: Lock } = PHONE_APPS.lock;
+  const tone = PHONE_APPS[lockShown ? "lock" : appShown].statusTone;
 
   return (
     <PhoneSurface width={width}>
@@ -187,7 +185,6 @@ function PhoneView({ seat, bare, width, lines, app, upcoming, locked, lineKey, c
       style={{ "--move-ms": `${MOVE_MS}ms`, "--lyric-scale": lyric.scale } as CSSProperties}
       data-lyric-scaled={lyric.scale !== 1 || undefined}
       data-lyric-bold={lyric.bold || undefined}
-      data-bare={bare || undefined}
       data-reduced-motion={reducedMotion || undefined}
     >
       <div className={styles.glass}>
@@ -197,8 +194,6 @@ function PhoneView({ seat, bare, width, lines, app, upcoming, locked, lineKey, c
         <div className={styles.lockLayer} data-state="lock" data-shown={lockShown || undefined}>
           <Lock direction={direction} seat={seat} lines={slice("lock")} replies={replies} clock={clock} shown={lockShown} reducedMotion={reducedMotion} act={act} source={app} />
         </div>
-        {bare ? null : (
-        <>
         <div className={styles.statusBar} data-tone={tone} aria-hidden="true">
           <span className={styles.statusTime}>{clock}</span>
           <span />
@@ -212,8 +207,6 @@ function PhoneView({ seat, bare, width, lines, app, upcoming, locked, lineKey, c
         </div>
         <span className={styles.island} aria-hidden="true" />
         <span className={styles.homeIndicator} data-tone={tone} aria-hidden="true" />
-        </>
-        )}
       </div>
     </div>
     </PhoneSurface>

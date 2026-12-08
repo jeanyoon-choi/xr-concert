@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import type { LyricCue } from "../timeline/use-lyric-cue";
-import { APPS, type PhoneState } from "./states";
+import type { PhoneApp } from "./apps/groups";
 
 // The phones' score. The lyric falls into passages — wider than a line,
 // narrower than a verse (PASSAGES). When a passage ends, the dice decide
@@ -56,26 +56,27 @@ function dice(passage: number, salt: number) {
 }
 
 /**
- * Every phone's app during passage `passage`. At each passage change the dice
- * either leave the grid as it is or turn every phone the same number of
- * places along the app list: all move, together, and no two phones land on
- * the same app.
+ * Every phone's app during passage `passage`, dealt from `pool` (the apps the
+ * options control leaves on). At each passage change the dice either leave
+ * the grid as it is or turn every phone the same number of places along the
+ * pool: all move, together.
  */
-export function appsAt(seats: number, passage: number): PhoneState[] {
-  const count = APPS.length;
+export function appsAt(pool: readonly PhoneApp[], seats: number, passage: number): PhoneApp[] {
+  const count = pool.length;
   let turn = 0;
   for (let boundary = 1; boundary <= passage; boundary += 1) {
-    // At least four places, so no phone is handed its neighbour's app.
-    if (dice(boundary, 1) < PASSAGE_CHANCE) turn += 4 + Math.floor(dice(boundary, 2) * (count - 7));
+    if (count < 2 || dice(boundary, 1) >= PASSAGE_CHANCE) continue;
+    // In a pool of eight or more, at least four places either way, so no phone is handed its neighbour's app.
+    turn += count >= 8 ? 4 + Math.floor(dice(boundary, 2) * (count - 7)) : 1 + Math.floor(dice(boundary, 2) * (count - 1));
   }
-  return Array.from({ length: seats }, (_, seat) => APPS[(seat + turn) % count]!);
+  return Array.from({ length: seats }, (_, seat) => pool[(seat + turn) % count]!);
 }
 
 export type PhoneScore = {
   /** The app each seat is in. */
-  readonly apps: readonly PhoneState[];
+  readonly apps: readonly PhoneApp[];
   /** The app each seat moves to next, once it is time to mount it out of sight (null: none coming). */
-  readonly upcoming: readonly (PhoneState | null)[];
+  readonly upcoming: readonly (PhoneApp | null)[];
   /** Whether a lock line is being sung. */
   readonly locked: boolean;
 };
@@ -85,7 +86,7 @@ export type PhoneScore = {
  * changes only when a passage turns, a phone's preload comes due or a lock
  * line begins or ends, so the grid can skip every frame in between.
  */
-export function usePhoneScore(cue: LyricCue, seats: number): PhoneScore {
+export function usePhoneScore(cue: LyricCue, seats: number, pool: readonly PhoneApp[]): PhoneScore {
   const { currentTimeMs, wordTimings } = cue;
   // Passage starts in song time; a move is centred on each.
   const moveStarts = useMemo(
@@ -109,12 +110,12 @@ export function usePhoneScore(cue: LyricCue, seats: number): PhoneScore {
   const locked = isLockLine(cue.lyric);
 
   return useMemo(() => {
-    const apps = appsAt(seats, passage);
-    const next = preloading > 0 ? appsAt(seats, passage + 1) : apps;
+    const apps = appsAt(pool, seats, passage);
+    const next = preloading > 0 ? appsAt(pool, seats, passage + 1) : apps;
     return {
       apps,
       upcoming: apps.map((app, seat) => (seat < preloading && next[seat] !== app ? next[seat]! : null)),
       locked,
     };
-  }, [locked, passage, preloading, seats]);
+  }, [locked, passage, pool, preloading, seats]);
 }

@@ -7,7 +7,7 @@
   overflow: hidden;
   background: #fff;
   color: #0f1a1c;
-  font-family: var(--ios-font);
+  font-family: var(--reddit-font);
 }
 
 /* Glyphs are Reddit's RPL icons, inked with the current colour. */
@@ -76,7 +76,7 @@
   border-radius: 50%;
   background: #ff4500;
   color: #fff;
-  font: 700 13px/1 var(--ios-font);
+  font: 700 13px/1 var(--reddit-font);
   letter-spacing: -0.3px;
 }
 
@@ -93,7 +93,7 @@
   align-items: center;
   gap: 4px;
   color: #576f76;
-  font: 400 12px/16px var(--ios-font);
+  font: 400 12px/16px var(--reddit-font);
   white-space: nowrap;
 }
 
@@ -106,7 +106,7 @@
 
 .author {
   color: #576f76;
-  font: 400 12px/16px var(--ios-font);
+  font: 400 12px/16px var(--reddit-font);
 }
 
 .join {
@@ -118,13 +118,13 @@
   border-radius: 999px;
   background: #0a449b;
   color: #fff;
-  font: 600 12px/16px var(--ios-font);
+  font: 600 12px/16px var(--reddit-font);
 }
 
 .title {
   margin: 10px 0 8px;
   color: #0f1a1c;
-  font: 700 18px/24px var(--ios-display);
+  font: 700 18px/24px var(--reddit-font);
   letter-spacing: -0.2px;
   overflow-wrap: anywhere;
 }
@@ -136,12 +136,12 @@
   border-radius: 999px;
   background: #eaedef;
   color: #0f1a1c;
-  font: 600 12px/16px var(--ios-font);
+  font: 600 12px/16px var(--reddit-font);
 }
 
 .body {
   color: #2a3c42;
-  font: 400 14px/20px var(--ios-font);
+  font: 400 14px/20px var(--reddit-font);
   overflow-wrap: anywhere;
 }
 
@@ -168,7 +168,7 @@
 
 .actionIcon { width: 16px; height: 16px; }
 
-.count { font: 600 12px/16px var(--ios-font); }
+.count { font: 600 12px/16px var(--reddit-font); }
 
 .sort {
   display: flex;
@@ -176,7 +176,7 @@
   gap: 4px;
   padding: 12px 16px 4px;
   color: #576f76;
-  font: 600 12px/16px var(--ios-font);
+  font: 600 12px/16px var(--reddit-font);
 }
 
 .caret { width: 12px; height: 12px; }
@@ -202,7 +202,7 @@
   align-items: center;
   gap: 6px;
   color: #576f76;
-  font: 400 12px/16px var(--ios-font);
+  font: 400 12px/16px var(--reddit-font);
 }
 
 .commentHead b {
@@ -214,7 +214,7 @@
   /* An inset of a lyric element is divided by the lyric scale (phone.module.css), so it keeps its place when it grows. */
   margin: 4px 0 0 calc(30px / var(--lyric-scale, 1));
   color: #0f1a1c;
-  font: 400 14px/20px var(--ios-font);
+  font: 400 14px/20px var(--reddit-font);
   overflow-wrap: anywhere;
 }
 
@@ -225,7 +225,7 @@
   gap: 18px;
   height: 32px;
   color: #576f76;
-  font: 600 12px/16px var(--ios-font);
+  font: 600 12px/16px var(--reddit-font);
 }
 
 .smallIcon { width: 16px; height: 16px; }
@@ -268,7 +268,7 @@
   padding: 0;
   background: transparent;
   color: #0f1a1c;
-  font: 400 16px/20px var(--ios-font);
+  font: 400 16px/20px var(--reddit-font);
   outline: none;
   caret-color: #0a449b;
 }
@@ -291,7 +291,7 @@
   border-radius: 999px;
   background: #0a449b;
   color: #fff;
-  font: 600 14px/16px var(--ios-font);
+  font: 600 14px/16px var(--reddit-font);
   cursor: pointer;
 }
 

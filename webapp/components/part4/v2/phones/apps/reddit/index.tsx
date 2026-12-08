@@ -1,7 +1,7 @@
 "use client";
 
 import { memo, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import type { PhoneStateProps } from "../types";
+import type { PhoneAppProps } from "../types";
 import styles from "./reddit.module.css";
 import { follow } from "../follow";
 
@@ -82,7 +82,7 @@ function compact(n: number) {
   return n >= 1000 ? `${(n / 1000).toFixed(1).replace(/\.0$/, "")}k` : String(n);
 }
 
-function RedditState({ seat, lines, replies, shown, reducedMotion, act }: PhoneStateProps) {
+function RedditApp({ seat, lines, replies, shown, reducedMotion, act }: PhoneAppProps) {
   const me = ME[seat % ME.length]!;
   const [draft, setDraft] = useState("");
   const [composing, setComposing] = useState(false);
@@ -274,4 +274,4 @@ function RedditState({ seat, lines, replies, shown, reducedMotion, act }: PhoneS
   );
 }
 
-export default memo(RedditState);
+export default memo(RedditApp);

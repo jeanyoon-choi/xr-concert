@@ -2,7 +2,7 @@
 
 import { memo, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { clockAgo, dateLabel, formatSongClock } from "../../../clock/wall-clock";
-import type { PhoneStateProps } from "../types";
+import type { PhoneAppProps } from "../types";
 import { follow } from "../follow";
 import { pendingLine, sentLines, TypedLyric, typedField } from "../compose";
 import { KarrotIcon } from "./icons";
@@ -72,7 +72,7 @@ function Profile() {
   );
 }
 
-function KarrotState({ direction, seat, lines, replies, shown, reducedMotion, act }: PhoneStateProps) {
+function KarrotApp({ direction, seat, lines, replies, shown, reducedMotion, act }: PhoneAppProps) {
   const sent = direction === "sent";
   const [draft, setDraft] = useState("");
   const threadRef = useRef<HTMLDivElement>(null);
@@ -278,4 +278,4 @@ function KarrotState({ direction, seat, lines, replies, shown, reducedMotion, ac
   );
 }
 
-export default memo(KarrotState);
+export default memo(KarrotApp);

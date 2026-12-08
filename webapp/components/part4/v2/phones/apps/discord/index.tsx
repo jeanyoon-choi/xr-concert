@@ -2,7 +2,7 @@
 
 import { memo, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { clockAgo, dateLabel, formatSongClock } from "../../../clock/wall-clock";
-import { contactFor, type PhoneStateProps } from "../types";
+import { contactFor, type PhoneAppProps } from "../types";
 import styles from "./discord.module.css";
 import { follow } from "../follow";
 import { pendingLine, sentLines, TypedLyric, typedField } from "../compose";
@@ -93,7 +93,7 @@ function Message({ post, grouped }: { post: Post; grouped: boolean }) {
 const AT = { p1: clockAgo(43), p2: clockAgo(38), p4: clockAgo(25) };
 const DAY = dateLabel("en-US", { month: "long", day: "numeric", year: "numeric" });
 
-function DiscordState({ direction, seat, lines, replies, shown, reducedMotion, act }: PhoneStateProps) {
+function DiscordApp({ direction, seat, lines, replies, shown, reducedMotion, act }: PhoneAppProps) {
   const sent = direction === "sent";
   const contact = contactFor(seat);
   const ex: Member = useMemo(() => ({ name: contact.name.toLowerCase(), avatar: seat % 3 }), [contact.name, seat]);
@@ -221,7 +221,7 @@ function DiscordState({ direction, seat, lines, replies, shown, reducedMotion, a
           </span>
           <label className={typed ? `${styles.field} ${typedField}` : styles.field}>
             <span className={styles.visuallyHidden}>Message @{ex.name}</span>
-            {typed ? <TypedLyric text={typed} font="400 16px/20px var(--ios-font)" caret="#5865f2" padding="10px 0" /> : null}
+            {typed ? <TypedLyric text={typed} font="400 16px/20px var(--discord-font)" caret="#5865f2" padding="10px 0" /> : null}
             <input
               value={draft}
               maxLength={SEND_LIMIT}
@@ -249,4 +249,4 @@ function DiscordState({ direction, seat, lines, replies, shown, reducedMotion, a
   );
 }
 
-export default memo(DiscordState);
+export default memo(DiscordApp);

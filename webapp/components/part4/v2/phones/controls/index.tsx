@@ -1,24 +1,24 @@
 "use client";
 
 import { useState } from "react";
+import { APPS, APP_GROUPS, type PhoneApp } from "../apps/groups";
+import { PHONE_APPS } from "../apps/registry";
 import type { Direction } from "../apps/types";
-import type { PhoneState } from "../states";
-import { PHONE_STATE_ORDER, PHONE_STATES } from "../apps/registry";
-import type { FieldLayout } from "../layout";
+import { FLAT_LAYOUTS, SPACE_LAYOUTS, type FieldLayout } from "../layout";
 import { TEXT_SCALES, type LyricStyle } from "../phone";
 import styles from "./controls.module.css";
 
-// The page's one option control, bottom right (experiments-jyc design
-// guideline: a 42 px round dark button that inverts when open, above a white
-// panel with a heading and option chips). It never covers the play control.
+// The page's one option control, bottom right, as experiments-jyc draws it
+// (design guideline; goldfishes pc/2d-mobiles/4 controls): a 42 px round dark
+// button that inverts when open, above a white panel of 13 px headings and
+// 12 px option chips. It never covers the play control.
 
-export const PHONE_COUNTS = [1, 2, 4, 6, 9, 12, 16, 24] as const;
-export type StateMode = "score" | PhoneState;
+export const PHONE_COUNTS = [1, 2, 4, 6, 9, 12, 16, 24, 36, 48] as const;
 
-const LAYOUTS: readonly { id: FieldLayout; label: string }[] = [
-  { id: "phones", label: "Phones" },
-  { id: "screens", label: "Screens" },
-];
+const LAYOUT_KINDS = [
+  { label: "2D", layouts: FLAT_LAYOUTS },
+  { label: "3D", layouts: SPACE_LAYOUTS },
+] as const;
 
 const DIRECTIONS: readonly { id: Direction; label: string }[] = [
   { id: "received", label: "Received" },
@@ -26,45 +26,63 @@ const DIRECTIONS: readonly { id: Direction; label: string }[] = [
 ];
 
 export function Controls({
-  direction,
-  onDirection,
   layout,
-  seats,
-  onLayout,
+  direction,
   lyric,
   phones,
-  mode,
+  pool,
+  locked,
+  onLayout,
+  onDirection,
   onLyric,
   onPhones,
-  onMode,
+  onPool,
+  onLocked,
 }: {
+  /** How the phones are arranged on the field, in 2D or in 3D (layout.ts). */
+  layout: FieldLayout;
+  onLayout: (layout: FieldLayout) => void;
   /** Who says the lyric in every chat app: the other person (received) or the phone's owner (sent). */
   direction: Direction;
   onDirection: (direction: Direction) => void;
-  /** Whole phones fitted in the field, or bare screens covering it (layout.ts fitField). */
-  layout: FieldLayout;
-  /** The seats the field shows now: more than `phones` when screens cover it. */
-  seats: number;
-  onLayout: (layout: FieldLayout) => void;
   /** How every phone sets the lyric (phone/index.tsx PhoneLyricStyle). */
   lyric: LyricStyle;
   onLyric: (lyric: LyricStyle) => void;
   phones: number;
-  mode: StateMode;
   onPhones: (phones: number) => void;
-  onMode: (mode: StateMode) => void;
+  /** The apps the phones are dealt from; empty deals every app. */
+  pool: readonly PhoneApp[];
+  onPool: (pool: readonly PhoneApp[]) => void;
+  /** Hold every phone on its lock screen. */
+  locked: boolean;
+  onLocked: (locked: boolean) => void;
 }) {
   const [open, setOpen] = useState(false);
+  // Kept in the seats' order, so the same choice always deals the same field.
+  const set = (ids: readonly PhoneApp[], on: boolean) => onPool(APPS.filter((id) => (ids.includes(id) ? on : pool.includes(id))));
 
   return (
     <div className={styles.control} data-parametric-play-control>
       {open ? (
         <div id="part4-phone-options" className={styles.panel} role="group" aria-label="Phones">
           <p className={styles.heading}>Layout</p>
-          <div className={styles.chips} role="group" aria-label="Layout">
-            {LAYOUTS.map(({ id, label }) => (
-              <button key={id} type="button" aria-pressed={layout === id} onClick={() => onLayout(id)}>
-                {label}
+          {LAYOUT_KINDS.map((kind) => (
+            <div key={kind.label} className={styles.group} role="group" aria-label={`${kind.label} layouts`}>
+              <span className={styles.kind}>{kind.label}</span>
+              <div className={styles.chips}>
+                {kind.layouts.map(({ id, label }) => (
+                  <button key={id} type="button" aria-pressed={layout === id} onClick={() => onLayout(id)}>
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+          <p className={styles.heading}>Phones</p>
+          <div className={styles.chips} role="group" aria-label="Phone count">
+            {PHONE_COUNTS.map((count) => (
+              <button key={count} type="button" aria-pressed={phones === count} onClick={() => onPhones(count)}>
+                {count}
               </button>
             ))}
           </div>
@@ -87,25 +105,43 @@ export function Controls({
               Bold
             </button>
           </div>
-          <p className={styles.heading}>{layout === "screens" && seats !== phones ? `Phones (size of ${phones}, ${seats} shown)` : "Phones"}</p>
-          <div className={styles.chips} role="group" aria-label="Phone count">
-            {PHONE_COUNTS.map((count) => (
-              <button key={count} type="button" aria-pressed={phones === count} onClick={() => onPhones(count)}>
-                {count}
-              </button>
-            ))}
-          </div>
-          <p className={styles.heading}>State</p>
-          <div className={styles.chips} role="group" aria-label="Phone state">
-            <button type="button" aria-pressed={mode === "score"} onClick={() => onMode("score")}>
-              Score
+          {/* Apps: the pool the phones are dealt from, by kind of interface. A chip
+              puts an app in or takes it out; a kind's name does the same for all of it. */}
+          <p className={styles.heading}>Apps</p>
+          <div className={styles.chips} role="group" aria-label="All apps">
+            <button type="button" aria-pressed={pool.length === APPS.length} onClick={() => onPool(APPS)}>
+              All
             </button>
-            {PHONE_STATE_ORDER.map((id) => (
-              <button key={id} type="button" aria-pressed={mode === id} onClick={() => onMode(id)}>
-                {PHONE_STATES[id].label}
-              </button>
-            ))}
+            <button type="button" aria-pressed={pool.length === 0} onClick={() => onPool([])}>
+              None
+            </button>
+            <button type="button" aria-pressed={locked} onClick={() => onLocked(!locked)}>
+              {PHONE_APPS.lock.label}
+            </button>
           </div>
+          {APP_GROUPS.map((group) => {
+            const apps = group.apps.filter((id): id is Exclude<PhoneApp, "lock"> => id !== "lock");
+            const chosen = apps.filter((id) => pool.includes(id));
+            return (
+              <div key={group.id} className={styles.group} role="group" aria-label={group.label}>
+                <button
+                  type="button"
+                  className={styles.groupName}
+                  aria-pressed={chosen.length === apps.length ? true : chosen.length > 0 ? "mixed" : false}
+                  onClick={() => set(apps, chosen.length < apps.length)}
+                >
+                  {group.label}
+                </button>
+                <div className={styles.chips}>
+                  {apps.map((id) => (
+                    <button key={id} type="button" aria-pressed={pool.includes(id)} onClick={() => set([id], !pool.includes(id))}>
+                      {PHONE_APPS[id].label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
         </div>
       ) : null}
       <button

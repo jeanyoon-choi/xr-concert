@@ -1,3 +1,69 @@
+/* Apps' own faces, as each service serves them (fetched 2026-12-08 into
+   public/part4/v2/fonts): gg sans from discord.com/assets, Chirp (latin) from
+   abs.twimg.com/fonts/subset, Reddit Sans (latin, OFL) from Google Fonts. */
+@font-face {
+  font-family: "gg sans";
+  font-weight: 400;
+  font-display: block;
+  src: url("/part4/v2/fonts/discord/gg-sans-400.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "gg sans";
+  font-weight: 500;
+  font-display: block;
+  src: url("/part4/v2/fonts/discord/gg-sans-500.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "gg sans";
+  font-weight: 600;
+  font-display: block;
+  src: url("/part4/v2/fonts/discord/gg-sans-600.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "gg sans";
+  font-weight: 700;
+  font-display: block;
+  src: url("/part4/v2/fonts/discord/gg-sans-700.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "gg sans";
+  font-weight: 800;
+  font-display: block;
+  src: url("/part4/v2/fonts/discord/gg-sans-800.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Chirp";
+  font-weight: 400;
+  font-display: block;
+  src: url("/part4/v2/fonts/x/chirp-400-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Chirp";
+  font-weight: 500;
+  font-display: block;
+  src: url("/part4/v2/fonts/x/chirp-500-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Chirp";
+  font-weight: 700;
+  font-display: block;
+  src: url("/part4/v2/fonts/x/chirp-700-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Reddit Sans";
+  font-weight: 200 900;
+  font-display: block;
+  src: url("/part4/v2/fonts/reddit/reddit-sans-latin.woff2") format("woff2");
+}
+
 /* Google Sans and Roboto (latin), self-hosted in public/fonts/google. */
 @font-face {
   font-family: "Google Sans";
@@ -28,11 +94,15 @@
 .phone {
   /* Type: one iOS face for every app (San Francisco; Apple SD Gothic Neo for
      Korean), and an app's own face only where the app ships one — Google's
-     apps and pages (--google-font), TikTok (TikTok Sans, tiktok.module.css).
+     apps and pages (--google-font), Discord (gg sans), X (Chirp), Reddit
+     (Reddit Sans), TikTok (TikTok Sans, tiktok.module.css).
      An app's own face always falls back to the iOS one, never to a generic. */
   --ios-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Apple SD Gothic Neo", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --ios-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Apple SD Gothic Neo", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --google-font: "Google Sans", Roboto, var(--ios-font);
+  --discord-font: "gg sans", var(--ios-font);
+  --x-font: "Chirp", var(--ios-font);
+  --reddit-font: "Reddit Sans", var(--ios-font);
   position: absolute;
   top: 0;
   left: 0;
@@ -232,12 +302,3 @@
 
 .phone[data-lyric-bold] [data-lyric] { font-weight: 700; }
 .phone[data-lyric-bold] [data-lyric] [data-lyric-keep] { font-weight: 400; }
-
-/* A bare screen (the "screens" layout): the glass alone, square, with no device around it. */
-.phone[data-bare] {
-  background: none;
-  box-shadow: none;
-  border-radius: 0;
-}
-
-.phone[data-bare] .glass { border-radius: 0; }

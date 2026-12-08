@@ -2,7 +2,7 @@
 
 import { memo, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { dateLabel } from "../../../clock/wall-clock";
-import type { PhoneStateProps } from "../types";
+import type { PhoneAppProps } from "../types";
 import { follow } from "../follow";
 import { SafariBar } from "../safari/chrome";
 import styles from "./naver.module.css";
@@ -109,7 +109,7 @@ function AnswerItem({ answer }: { answer: Answer }) {
   );
 }
 
-function NaverState({ seat, lines, replies, shown, reducedMotion, act }: PhoneStateProps) {
+function NaverApp({ seat, lines, replies, shown, reducedMotion, act }: PhoneAppProps) {
   const [draft, setDraft] = useState("");
   const pageRef = useRef<HTMLDivElement>(null);
 
@@ -242,4 +242,4 @@ function NaverState({ seat, lines, replies, shown, reducedMotion, act }: PhoneSt
   );
 }
 
-export default memo(NaverState);
+export default memo(NaverApp);

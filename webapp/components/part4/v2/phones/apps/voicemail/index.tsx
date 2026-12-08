@@ -2,7 +2,7 @@
 
 import { memo, useLayoutEffect, useRef, useState } from "react";
 import { dateLabel, formatSongClock } from "../../../clock/wall-clock";
-import { contactFor, type PhoneStateProps } from "../types";
+import { contactFor, type PhoneAppProps } from "../types";
 import styles from "./voicemail.module.css";
 import { follow } from "../follow";
 
@@ -126,7 +126,7 @@ function Row({ mail, open, playing, onToggle, onPlay, transcript, typing }: {
   );
 }
 
-function VoicemailState({ seat, lines, shown, reducedMotion }: PhoneStateProps) {
+function VoicemailApp({ seat, lines, shown, reducedMotion }: PhoneAppProps) {
   const contact = contactFor(seat);
   const earlier = earlierFor(contact.name);
   const listRef = useRef<HTMLDivElement>(null);
@@ -199,4 +199,4 @@ function VoicemailState({ seat, lines, shown, reducedMotion }: PhoneStateProps) 
   );
 }
 
-export default memo(VoicemailState);
+export default memo(VoicemailApp);

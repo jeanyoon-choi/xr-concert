@@ -9,14 +9,14 @@
 // no global listeners, no viewport units.
 
 import type { SungLine } from "../../song/lines";
-import type { PhoneState } from "../states";
+import type { PhoneApp } from "./groups";
 
 /** Something the participant sent from this phone, placed after the line it followed. */
 export type Reply = { readonly id: number; readonly text: string; readonly afterCue: number };
 
 export type PhoneAction =
   | { readonly kind: "reply"; readonly text: string }
-  | { readonly kind: "open"; readonly state: PhoneState };
+  | { readonly kind: "open"; readonly state: PhoneApp };
 
 /**
  * Who says the lyric in a chat with one other person (the options control's
@@ -27,7 +27,7 @@ export type PhoneAction =
  */
 export type Direction = "received" | "sent";
 
-export type PhoneStateProps = {
+export type PhoneAppProps = {
   readonly direction: Direction;
   readonly seat: number;
   readonly lines: readonly SungLine[];
@@ -39,7 +39,7 @@ export type PhoneStateProps = {
   readonly reducedMotion: boolean;
   readonly act: (action: PhoneAction) => void;
   /** The app the phone was in before this state (the lock screen's notifications come from it). */
-  readonly source?: PhoneState;
+  readonly source?: PhoneApp;
 };
 
 /** Whom each seat's phone hears from: many people's phones, one song. */

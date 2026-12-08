@@ -1,7 +1,7 @@
 "use client";
 
 import { memo, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import type { PhoneStateProps } from "../types";
+import type { PhoneAppProps } from "../types";
 import styles from "./docs.module.css";
 import { follow } from "../follow";
 
@@ -45,7 +45,7 @@ const TITLE = "letter (don't send)";
 /** What she had written before the song. */
 const PRIOR = ["Hi,", "I've started this four times now. I'm not going to send it, so I can say it properly this time."] as const;
 
-function DocsState({ seat, lines, replies, shown, reducedMotion, act }: PhoneStateProps) {
+function DocsApp({ seat, lines, replies, shown, reducedMotion, act }: PhoneAppProps) {
   const [draft, setDraft] = useState("");
   const bodyRef = useRef<HTMLDivElement>(null);
 
@@ -123,4 +123,4 @@ function DocsState({ seat, lines, replies, shown, reducedMotion, act }: PhoneSta
   );
 }
 
-export default memo(DocsState);
+export default memo(DocsApp);

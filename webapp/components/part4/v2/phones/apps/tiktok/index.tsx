@@ -20,7 +20,7 @@
 // and stays at the top of the sheet as their own comment.
 
 import { memo, useState, type FormEvent } from "react";
-import type { PhoneStateProps } from "../types";
+import type { PhoneAppProps } from "../types";
 import { Icon, type IconName } from "./icons";
 import styles from "./tiktok.module.css";
 
@@ -77,7 +77,7 @@ function NavItem({ label, icon, active, badge }: { label: string; icon: IconName
   );
 }
 
-function TikTokState({ seat, lines, replies, shown, reducedMotion, act }: PhoneStateProps) {
+function TikTokApp({ seat, lines, replies, shown, reducedMotion, act }: PhoneAppProps) {
   const creator = CREATORS[seat % CREATORS.length]!;
   const [liked, setLiked] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -313,4 +313,4 @@ function TikTokState({ seat, lines, replies, shown, reducedMotion, act }: PhoneS
   );
 }
 
-export default memo(TikTokState);
+export default memo(TikTokApp);

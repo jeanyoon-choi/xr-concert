@@ -1,7 +1,7 @@
 "use client";
 
 import { memo, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
-import type { PhoneStateProps } from "../types";
+import type { PhoneAppProps } from "../types";
 import styles from "./character-ai.module.css";
 import { follow } from "../follow";
 
@@ -91,7 +91,7 @@ type Row =
   | { kind: "char"; key: string; text: string; streaming: boolean }
   | { kind: "me"; key: string; text: string };
 
-function CharacterAiState({ lines, replies, shown, reducedMotion, act }: PhoneStateProps) {
+function CharacterAiApp({ lines, replies, shown, reducedMotion, act }: PhoneAppProps) {
   const [draft, setDraft] = useState("");
   const threadRef = useRef<HTMLDivElement>(null);
 
@@ -221,4 +221,4 @@ function CharacterAiState({ lines, replies, shown, reducedMotion, act }: PhoneSt
   );
 }
 
-export default memo(CharacterAiState);
+export default memo(CharacterAiApp);

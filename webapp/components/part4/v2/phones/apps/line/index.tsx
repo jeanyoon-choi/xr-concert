@@ -3,7 +3,7 @@
 import { memo, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { formatSongClock } from "../../../clock/wall-clock";
 import type { SungLine } from "../../../song/lines";
-import { contactFor, type PhoneStateProps } from "../types";
+import { contactFor, type PhoneAppProps } from "../types";
 import styles from "./line.module.css";
 import { follow } from "../follow";
 
@@ -72,7 +72,7 @@ function Glyph({ name }: { name: "back" | "search" | "call" | "menu" | "plus" | 
   }
 }
 
-function LineState({ direction, seat, lines, replies, shown, reducedMotion, act }: PhoneStateProps) {
+function LineApp({ direction, seat, lines, replies, shown, reducedMotion, act }: PhoneAppProps) {
   const sent = direction === "sent";
   const contact = contactFor(seat);
   const [draft, setDraft] = useState("");
@@ -228,4 +228,4 @@ function LineState({ direction, seat, lines, replies, shown, reducedMotion, act 
   );
 }
 
-export default memo(LineState);
+export default memo(LineApp);

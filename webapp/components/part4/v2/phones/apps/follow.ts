@@ -8,7 +8,11 @@ const GLIDE_MS = 420;
 const SMALL = 64;
 const gliding = new WeakMap<Element, number>();
 
-export function follow(element: HTMLElement, top: number, reducedMotion: boolean) {
+export function follow(element: HTMLElement, target: number, reducedMotion: boolean) {
+  // Callers may ask for more than there is (a thread's whole height, for "the
+  // bottom"). Against the unclamped figure a thread already at its bottom
+  // looked a screen away, and every typed step began another glide.
+  const top = Math.min(target, element.scrollHeight - element.clientHeight);
   const distance = Math.abs(top - element.scrollTop);
   if (distance < 1) return;
   const now = performance.now();

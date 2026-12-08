@@ -1,7 +1,7 @@
 "use client";
 
 import { memo, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import type { PhoneStateProps } from "../types";
+import type { PhoneAppProps } from "../types";
 import { Glyph } from "./glyphs";
 import styles from "./instagram.module.css";
 import { follow } from "../follow";
@@ -74,7 +74,7 @@ function Avatar({ name, size }: { name: string; size: number }) {
   );
 }
 
-function InstagramState({ seat, lines, replies, shown, reducedMotion, act }: PhoneStateProps) {
+function InstagramApp({ seat, lines, replies, shown, reducedMotion, act }: PhoneAppProps) {
   const me = ME[seat % ME.length]!;
   const [draft, setDraft] = useState("");
   const [sheet, setSheet] = useState(false);
@@ -297,4 +297,4 @@ function InstagramState({ seat, lines, replies, shown, reducedMotion, act }: Pho
   );
 }
 
-export default memo(InstagramState);
+export default memo(InstagramApp);

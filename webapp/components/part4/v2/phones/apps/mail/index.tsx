@@ -1,7 +1,7 @@
 "use client";
 
 import { memo, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
-import { contactFor, type PhoneStateProps } from "../types";
+import { contactFor, type PhoneAppProps } from "../types";
 import styles from "./mail.module.css";
 import { follow } from "../follow";
 
@@ -32,7 +32,7 @@ function Send({ enabled }: { enabled: boolean }) {
   );
 }
 
-function MailState({ seat, lines, replies, shown, reducedMotion, act }: PhoneStateProps) {
+function MailApp({ seat, lines, replies, shown, reducedMotion, act }: PhoneAppProps) {
   const contact = contactFor(seat);
   const from = `${ADDRESSES[seat % ADDRESSES.length]}@icloud.com`;
   const [draft, setDraft] = useState("");
@@ -121,4 +121,4 @@ function MailState({ seat, lines, replies, shown, reducedMotion, act }: PhoneSta
   );
 }
 
-export default memo(MailState);
+export default memo(MailApp);

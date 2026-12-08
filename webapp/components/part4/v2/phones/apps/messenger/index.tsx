@@ -2,7 +2,7 @@
 
 import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { clockAgo, formatSongClock } from "../../../clock/wall-clock";
-import { contactFor, type PhoneStateProps } from "../types";
+import { contactFor, type PhoneAppProps } from "../types";
 import styles from "./messenger.module.css";
 import { follow } from "../follow";
 
@@ -73,7 +73,7 @@ const BEFORE: readonly Row[] = [
 /** The earlier exchange's stamp: 18 minutes before the song. */
 const OPENED = clockAgo(18);
 
-function MessengerState({ direction, seat, lines, replies, shown, reducedMotion, act }: PhoneStateProps) {
+function MessengerApp({ direction, seat, lines, replies, shown, reducedMotion, act }: PhoneAppProps) {
   const side = direction === "sent" ? "out" : "in";
   const contact = contactFor(seat);
   const [draft, setDraft] = useState("");
@@ -253,4 +253,4 @@ function MessengerState({ direction, seat, lines, replies, shown, reducedMotion,
   );
 }
 
-export default memo(MessengerState);
+export default memo(MessengerApp);

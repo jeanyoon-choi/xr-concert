@@ -10,25 +10,57 @@ Like the parametric-interface archive it is standalone: no socket events, relay 
 | --- | --- | --- |
 | v0 | 2026-11-17 | The base: v4's phones rebuilt. |
 | v1 | 2026-11-17 | Failed (user, 2026-12-08): the section-by-section staging was too much direction. Kept as it is; not continued. |
-| v2 | 2026-12-08 | A copy of v0 with a layout option. Where work continues. |
+| v2 | 2026-12-08 | A copy of v0. Where work continues: layouts, one direction for every chat, apps by kind. |
 
 ## v2 (2026-12-08)
 
 `/part4/v2`, `/part4/v2/phones`. Code: `components/part4/v2/`, a whole copy of v0 as it stood (with its Text size option); images are v0's (`public/part4/v0`). Everything under v0 below holds, except:
 
-- **Layout** (options control; `?layout=screens`), `phones/layout.ts` `fitField`:
-  - **Phones** (default): v0's field, whole phones fitted inside it.
-  - **Screens** (after experiments-jyc goldfishes `pc/2d-mobiles/3` and `/4`): no phone. No bezel, status bar, island or home indicator; square corners; the top 54 pt of each glass, where the status bar was, is cut. The screens touch with no gap, at the scale the chosen phone count would have had as whole phones, in as many columns and rows as cover the field; what runs over is cut by the field's edge. So "Phones" sets the size and more screens than that are shown (12 gives 27 on a 1440 × 836 field, by arithmetic).
+- **Layouts** (options control "Layout"; `?layout=grid|cylinder|cylinder-in|sphere`; `phones/layout.ts`). The page opens on **Cylinder with 24 phones** (user, 2026-12-08). Two kinds, each with its own way of drawing, both showing the same phones:
+  - **Shared**: `phones/phone/`, `phones/apps/`, `phones/seats.ts`. A change to an app or to the phone is a change in every layout. A layout only says where the phones are.
+  - **2D** (`phones/flat/`): the phones are ordinary elements, laid out by CSS on the desktop surface. **Grid**: v0's field.
+  - **3D** (`phones/space/`): the phones are objects in a three.js scene.
+    - **Cylinder**: whole, level rings of upright phones, one above another, every screen facing outward.
+    - **Cylinder, inside**: the same rings with every screen facing the axis; the eye stands inside by one wall and looks across at the other.
+    - **Sphere**: rings as lines of latitude, evenly spaced from south to north, each holding phones in proportion to its length (24 phones: 7, 10, 7), every phone upright and facing outward.
+    - Each turns by itself, once in about 80 s (not under reduced motion). The mouse is three.js's `OrbitControls`: drag to look round, wheel to move in and out. In 3D the phones are looked at, not used.
+    - Removed (user, 2026-12-08): Helix and Spiral, and the sphere's first, irregular (Fibonacci) spread.
+  - Add a layout by naming it in its kind's `layouts.ts` and giving it an arrangement (`space/arrange.ts`, or drawing it in `flat/index.tsx`).
+  - **How 3D is made** (`phones/space/`):
+    - `phones.ts`: a phone is a bevelled aluminium case with the lenses' plate on its back, a black face, the glass, and a cover glass that only mirrors the room. Every part is one `InstancedMesh`: any number of phones is five draws. The front's layers lie half a point apart and are drawn in order, and the camera's depth range hugs the phones (`stage.ts`), so they do not z-fight. A polygon offset was used first and removed: it grows with a surface's slant, and on a phone seen from the side it pulled the front through the case's own edge.
+    - `screens/source.ts`: the seam. The scene knows only that a source gives the glass's material and is told the camera once a frame. Another way of making screens (a texture, a shader) is another source.
+    - `screens/dom.ts`, the source in use: each screen is the browser's own GPU layer of the live interface, moved with the scene's camera (`CSS3DRenderer`) under the WebGL picture. In the picture each glass is a hole that writes depth and clears colour and alpha, so the layer shows exactly where that glass is seen and is covered where a case stands before it: depth between a screen and every object is the depth buffer's. Nothing is copied or uploaded per frame; text is drawn by the browser at the size it is seen.
+    - Each glass is a layer of its own (`will-change: transform`): drawn once, then only moved by the compositor as the scene turns. A glass facing away is not composited (its back face is hidden) but its layer is kept. A phone turned well away stops rendering in React and is woken before its glass comes round (`space/index.tsx` `SeatPhone`). A layer is never switched off with `display`: bringing one back means laying it out and drawing it again, and for those frames its glass showed black or half-drawn as it came round the side (seen, and what the user called fighting on the phones at the side).
+    - `stage.ts` draws a frame only when the camera has moved or the size has changed.
+  - **Fewer renders** (2D and 3D): every phone renders again at each step of the line, so in 3D, and in 2D past 24 phones, the line arrives a word at a time, not a character (`timeline/use-sung-lines.ts` `Grain`). `apps/follow.ts` clamps its target: asked for "the bottom" as a thread's whole height, a thread already there looked a screen away and began another glide at every step. Phones: 1–48.
+  - **Measured in the browser** (2026-12-08, Chrome 158, MacBook Air, 1389 × 868 at DPR 2, the dev build, the song playing through line and passage changes):
+
+    | Layout, phones | frames | median | p95 | p99 | worst | over 20 ms |
+    | --- | --- | --- | --- | --- | --- | --- |
+    | Cylinder, 24 | 1500 | 16.7 ms | 17.6 ms | 33.1 ms | 49.9 ms | 22 |
+    | Sphere, 48 | 1500 | 16.7 ms | 17.6 ms | 33.7 ms | 67.7 ms | 31 |
+    | Grid, 48, by character (before) | 900 | 16.7 ms | 49.9 ms | 83.4 ms | 350 ms | 121 |
+    | Grid, 48, by word | 900 | 16.7 ms | 17.6 ms | 66.7 ms | 118 ms | 35 |
+
+    The frames over 20 ms that remain fall where a line or a passage changes: every waking app renders its whole thread. Memoising past lines per app would cut them (v0's unresolved note); it touches all 29 apps and was not done. Seen: the three 3D layouts with their screens lit, sharp when moved close, covered correctly by the cases before them, whole as they come round the side after a fast drag; dragging and the wheel. Not looked at: a lock line in 3D, a whole song, the production build, the grid after `follow` was clamped.
+  - **What a texture would take.** The screens here are layers, not textures: no shader can touch them. The apps are DOM, so a texture of them is either the apps painted again on canvas (as goldfishes `pc/2d-mobiles` paints its own; 29 painters) or a rasterisation of the DOM, which is slow. Either would be one more source in `screens/`.
+  - **The reference, and what must not be taken from it.** experiments-jyc goldfishes `pc/3d-mobiles/1` (and `/2`'s notes) were read for their code and looked at in the browser: the phone's construction, instancing, the stacking against z-fighting, the room light and `OrbitControls` are from there. The user, 2026-12-08: do not take its layout (the wall, one goldfish before each mobile), and do not bring the goldfish — "그러면 죽여버린다". Nothing of its arrangement or its fish is here, and nothing of them is to be added.
+  - **Failures, the same day**:
+    1. The first helix: the phones' DOM placed by `CSS3DRenderer` alone. Flat rectangles with no body, coplanar front and back faces fighting, one layout, a hand-written drag that did not work. The lead had read the reference's code without looking at the page, and had not looked at its own. The user: "누가 니 멋대로 … 3차원 폰이어야할거 아니니".
+    2. The second: real objects, but each screen drawn into a texture with Chrome's experimental HTML-in-canvas (`drawElementImage`) — 3D done as an extension of 2D, a texture uploaded for every phone at every change. The user: "절대로 api drawElementImage 말고 제대로", and 2D and 3D to be separated, each with its own way of drawing, sharing code. Replaced by the above.
+  - Removed the same day: "Screens" (bare glass edge to edge, covering the field), tried that morning.
+- **Apps, by kind** (options control "Apps"; `phones/apps/groups.ts` `APP_GROUPS`), as v1 does. "State" was the wrong word for them (user, 2026-12-08): in code they are apps (`PhoneApp`, `PHONE_APPS`, `PhoneAppProps`), and the control lists them in six kinds — 1 Chat, 2 AI chat, 3 Posts and comments, 4 Media, 5 Writing and search, 6 Phone and system. A chip puts an app in or out of the pool the phones are dealt from, a kind's name does so for the whole kind, "Lock screen" holds every phone locked. One app left on pins every phone to it (v0's State chips). `appsAt` takes the pool; with eight or more apps it still turns at least four places either way.
+- **Options control**: experiments-jyc's sizes (goldfishes `pc/2d-mobiles/4` controls: 42 px trigger, 13 px headings, 12 px chips of 30 px, 260 px panel), not nrf-xr's 16 px / 44 px participant minimums, which made it too large for operator chrome (user, 2026-12-08).
 - **Messages** (options control; `?direction=sent`), `phones/apps/types.ts` `Direction`: who says the lyric in a chat with one other person. v0 mixed the two across apps (Messages received, LINE sent). Here every chat app follows one option, so a field never mixes them:
   - **Received** (default): the other person sends each line to this phone.
   - **Sent**: the phone's owner sends each line. In Messages, WhatsApp, Instagram DM, Signal, Snapchat, KakaoTalk, 당근 and Discord the line is typed in the composer and lands as an outgoing message once sung (`phones/apps/compose.tsx`); Telegram edits its own outgoing message; Messenger unsends its own; LINE is as v0.
   - Each app keeps its own idea in both (WhatsApp lands whole, Telegram edits, Messenger unsends, Signal and Snapchat delete). What the participant sends is always outgoing.
   - Not covered: the AI chats (ChatGPT still alternates prompt and answer; Gemini and Character.AI answer), and the lock screen, whose notifications are always received.
 - **Every chat is 1:1** (user, 2026-12-08). KakaoTalk was a four-person group room and Discord a server channel; both are now a room with the seat's ex (Discord a direct message). Their lock-screen notifications follow.
-- **Type**: one iOS stack for every app, declared once (`phones/phone/phone.module.css`), and an app's own face only where it ships one, always falling back to the iOS stack: Google Sans for google.com in Safari and for Gemini (they fell back to Helvetica Neue and to the system face), TikTok Sans for TikTok (it fell back to a generic sans).
+- **Type**: one iOS stack for every app, declared once (`phones/phone/phone.module.css`), and an app's own face only where it ships one, always falling back to the iOS stack. Self-hosted: Google Sans for google.com in Safari and for Gemini (`public/fonts/google`), TikTok Sans for TikTok, and, fetched 2026-12-08 into `public/part4/v2/fonts`, gg sans for Discord (discord.com/assets), Chirp for X (abs.twimg.com, latin) and Reddit Sans for Reddit (Google Fonts, latin). That those three apps use these faces on iOS is from memory, not checked against the apps. Every other app is set in the iOS face. Not found: Character.AI's (its site answers a bot wall).
 - The score's preload stagger is 40 ms a seat or 600 ms over all seats, whichever is closer, so the last seat still mounts its next app before the move (v0 stops preloading from seat 18).
 
-Not checked: nothing of v2 was seen in a browser (2026-12-08). Open: the sent mode of each app, the typed line in each composer, the 1:1 KakaoTalk and Discord rooms and the type changes, all by eye; whether any app keeps something in the cut band; hairlines between screens at fractional sizes; frame rate with 50 or more screens.
+Seen in a browser (2026-12-08): the layouts in space (above), the grid with the options control open. Not looked at closely, so open: the new faces, the options control at its new size, the sent mode of each app, the typed line in each composer, the 1:1 KakaoTalk and Discord rooms and the type changes, all by eye; whether any app keeps something in the cut band; hairlines between screens at fractional sizes; frame rate with 50 or more screens.
 
 ## v0 (2026-11-17)
 

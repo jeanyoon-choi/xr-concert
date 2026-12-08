@@ -2,7 +2,7 @@
 
 import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { formatSongClock } from "../../../clock/wall-clock";
-import { contactFor, type PhoneStateProps } from "../types";
+import { contactFor, type PhoneAppProps } from "../types";
 import { Glyph } from "./glyphs";
 import styles from "./instagram-dm.module.css";
 import { follow } from "../follow";
@@ -51,7 +51,7 @@ const USERNAMES: Readonly<Record<string, string>> = {
   Sam: "sam_okafor",
 };
 
-function InstagramDmState({ direction, seat, lines, replies, shown, reducedMotion, act }: PhoneStateProps) {
+function InstagramDmApp({ direction, seat, lines, replies, shown, reducedMotion, act }: PhoneAppProps) {
   const sent = direction === "sent";
   const contact = contactFor(seat);
   const username = USERNAMES[contact.name] ?? contact.name.toLowerCase();
@@ -254,4 +254,4 @@ function InstagramDmState({ direction, seat, lines, replies, shown, reducedMotio
   );
 }
 
-export default memo(InstagramDmState);
+export default memo(InstagramDmApp);

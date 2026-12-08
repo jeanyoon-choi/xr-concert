@@ -2,7 +2,7 @@
 
 import { memo, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { formatSongClock } from "../../../clock/wall-clock";
-import { contactFor, type PhoneStateProps } from "../types";
+import { contactFor, type PhoneAppProps } from "../types";
 import styles from "./signal.module.css";
 import { follow } from "../follow";
 import { pendingLine, sentLines, TypedLyric, typedField } from "../compose";
@@ -59,7 +59,7 @@ function timerIcon(level: number) {
   return `messagetimer-${String(level * 5).padStart(2, "0")}`;
 }
 
-function SignalState({ direction, seat, lines, replies, clock, shown, reducedMotion, act }: PhoneStateProps) {
+function SignalApp({ direction, seat, lines, replies, clock, shown, reducedMotion, act }: PhoneAppProps) {
   const sent = direction === "sent";
   const contact = contactFor(seat);
   const [draft, setDraft] = useState("");
@@ -209,4 +209,4 @@ function SignalState({ direction, seat, lines, replies, clock, shown, reducedMot
   );
 }
 
-export default memo(SignalState);
+export default memo(SignalApp);

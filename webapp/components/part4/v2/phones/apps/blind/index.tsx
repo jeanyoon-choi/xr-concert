@@ -1,7 +1,7 @@
 "use client";
 
 import { memo, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import type { PhoneStateProps } from "../types";
+import type { PhoneAppProps } from "../types";
 import { follow } from "../follow";
 import styles from "./blind.module.css";
 
@@ -114,7 +114,7 @@ function Name({ tag, op }: { tag: Tag; op: boolean }) {
   );
 }
 
-function BlindState({ seat, lines, replies, shown, reducedMotion, act }: PhoneStateProps) {
+function BlindApp({ seat, lines, replies, shown, reducedMotion, act }: PhoneAppProps) {
   const [draft, setDraft] = useState("");
   const pageRef = useRef<HTMLDivElement>(null);
   const writer = WRITERS[seat % WRITERS.length]!;
@@ -343,4 +343,4 @@ function BlindState({ seat, lines, replies, shown, reducedMotion, act }: PhoneSt
   );
 }
 
-export default memo(BlindState);
+export default memo(BlindApp);

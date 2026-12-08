@@ -1,7 +1,7 @@
 "use client";
 
 import { memo, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import type { PhoneStateProps } from "../types";
+import type { PhoneAppProps } from "../types";
 import styles from "./gemini.module.css";
 import { follow } from "../follow";
 
@@ -64,7 +64,7 @@ type Turn =
   | { kind: "user"; key: string; text: string }
   | { kind: "model"; key: string; paragraphs: { key: number; text: string }[]; streaming: boolean };
 
-function GeminiState({ seat, lines, replies, shown, reducedMotion, act }: PhoneStateProps) {
+function GeminiApp({ seat, lines, replies, shown, reducedMotion, act }: PhoneAppProps) {
   const [draft, setDraft] = useState("");
   const threadRef = useRef<HTMLDivElement>(null);
   const account = ACCOUNTS[seat % ACCOUNTS.length]!;
@@ -222,4 +222,4 @@ function GeminiState({ seat, lines, replies, shown, reducedMotion, act }: PhoneS
   );
 }
 
-export default memo(GeminiState);
+export default memo(GeminiApp);

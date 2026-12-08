@@ -2,7 +2,7 @@
 
 import { memo, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { clockAgo, dateLabel, formatSongClock } from "../../../clock/wall-clock";
-import type { PhoneStateProps } from "../types";
+import type { PhoneAppProps } from "../types";
 import styles from "./kakaotalk.module.css";
 import { follow } from "../follow";
 import { pendingLine, sentLines, TypedLyric, typedField } from "../compose";
@@ -89,7 +89,7 @@ function Meta({ unread, time, side }: { unread: number; time: string; side: "in"
   );
 }
 
-function KakaoTalkState({ direction, seat, lines, replies, shown, reducedMotion, act }: PhoneStateProps) {
+function KakaoTalkApp({ direction, seat, lines, replies, shown, reducedMotion, act }: PhoneAppProps) {
   const sent = direction === "sent";
   const ex = ROSTER[seat % ROSTER.length]!;
   const [draft, setDraft] = useState("");
@@ -266,4 +266,4 @@ function KakaoTalkState({ direction, seat, lines, replies, shown, reducedMotion,
   );
 }
 
-export default memo(KakaoTalkState);
+export default memo(KakaoTalkApp);

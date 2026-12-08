@@ -3,7 +3,7 @@
 import { memo, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { dateLabel, formatSongClock } from "../../../clock/wall-clock";
 import type { SungLine } from "../../../song/lines";
-import type { PhoneStateProps } from "../types";
+import type { PhoneAppProps } from "../types";
 import { XIcon, type XIconName } from "./icons";
 import styles from "./x.module.css";
 import { follow } from "../follow";
@@ -110,7 +110,7 @@ function Post({ author, row, down, up }: { author: Author; row: Row; down: boole
   );
 }
 
-function XState({ seat, lines, replies, shown, reducedMotion, act }: PhoneStateProps) {
+function XApp({ seat, lines, replies, shown, reducedMotion, act }: PhoneAppProps) {
   const author = AUTHORS[seat % AUTHORS.length]!;
   const [draft, setDraft] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -255,4 +255,4 @@ function XState({ seat, lines, replies, shown, reducedMotion, act }: PhoneStateP
   );
 }
 
-export default memo(XState);
+export default memo(XApp);

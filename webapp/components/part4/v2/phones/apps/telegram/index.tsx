@@ -2,7 +2,7 @@
 
 import { memo, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { formatSongClock } from "../../../clock/wall-clock";
-import { contactFor, type PhoneStateProps } from "../types";
+import { contactFor, type PhoneAppProps } from "../types";
 import styles from "./telegram.module.css";
 import { follow } from "../follow";
 
@@ -53,7 +53,7 @@ type Entry = { kind: "in" | "out"; key: string; text: string; time: string; at: 
 
 type Row = Entry & { first: boolean; last: boolean };
 
-function TelegramState({ direction, seat, lines, replies, clock, shown, reducedMotion, act }: PhoneStateProps) {
+function TelegramApp({ direction, seat, lines, replies, clock, shown, reducedMotion, act }: PhoneAppProps) {
   const sent = direction === "sent";
   const contact = contactFor(seat);
   const [draft, setDraft] = useState("");
@@ -225,4 +225,4 @@ function Meta({ time, edited, status }: { time: string; edited?: boolean; status
   );
 }
 
-export default memo(TelegramState);
+export default memo(TelegramApp);

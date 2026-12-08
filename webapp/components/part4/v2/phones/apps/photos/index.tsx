@@ -3,7 +3,7 @@
 import { memo, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import type { SungLine } from "../../../song/lines";
 import { clockAgo, dateLabel } from "../../../clock/wall-clock";
-import type { PhoneStateProps } from "../types";
+import type { PhoneAppProps } from "../types";
 import { follow } from "../follow";
 import styles from "./photos.module.css";
 
@@ -162,7 +162,7 @@ const OWNERS = ["YC", "HK", "SJ", "EL", "MP", "RS"] as const;
 const DAY = dateLabel("en-US", { month: "short", day: "numeric", year: "numeric" });
 const MORNING = clockAgo(736);
 
-function PhotosState({ seat, lines, clock, shown, reducedMotion }: PhoneStateProps) {
+function PhotosApp({ seat, lines, clock, shown, reducedMotion }: PhoneAppProps) {
   const [library, setLibrary] = useState<Library>(() => ({ lines, shots: append([], lines) }));
   if (library.lines !== lines) setLibrary({ lines, shots: append(library.shots, lines) });
   const [open, setOpen] = useState<number | null>(null);
@@ -277,4 +277,4 @@ function PhotosState({ seat, lines, clock, shown, reducedMotion }: PhoneStatePro
   );
 }
 
-export default memo(PhotosState);
+export default memo(PhotosApp);

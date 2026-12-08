@@ -2,7 +2,7 @@
 
 import { memo, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { clockAgo, dateLabel, formatSongClock } from "../../../clock/wall-clock";
-import type { PhoneStateProps } from "../types";
+import type { PhoneAppProps } from "../types";
 import { follow } from "../follow";
 import { EverytimeIcon } from "./icons";
 import styles from "./everytime.module.css";
@@ -75,7 +75,7 @@ function Profile({ size }: { size: "post" | "comment" }) {
   );
 }
 
-function EverytimeState({ seat, lines, replies, shown, reducedMotion, act }: PhoneStateProps) {
+function EverytimeApp({ seat, lines, replies, shown, reducedMotion, act }: PhoneAppProps) {
   const [draft, setDraft] = useState("");
   const [anonymous, setAnonymous] = useState(true);
   // Whether each of the participant's comments was sent 익명, by send order.
@@ -311,4 +311,4 @@ function EverytimeState({ seat, lines, replies, shown, reducedMotion, act }: Pho
   );
 }
 
-export default memo(EverytimeState);
+export default memo(EverytimeApp);

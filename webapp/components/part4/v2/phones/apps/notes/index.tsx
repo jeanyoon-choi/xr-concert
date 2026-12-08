@@ -2,7 +2,7 @@
 
 import { memo, useLayoutEffect, useRef, useState } from "react";
 import { dateLabel, formatSongClock } from "../../../clock/wall-clock";
-import type { PhoneStateProps } from "../types";
+import type { PhoneAppProps } from "../types";
 import styles from "./notes.module.css";
 import { follow } from "../follow";
 
@@ -37,7 +37,7 @@ function Glyph({ name }: { name: "back" | "share" | "more" | "checklist" | "tabl
 /** Today as Notes writes it, "3 November 2026". */
 const DAY = dateLabel("en-GB", { day: "numeric", month: "long", year: "numeric" });
 
-function NotesState({ seat, lines, shown, reducedMotion }: PhoneStateProps) {
+function NotesApp({ seat, lines, shown, reducedMotion }: PhoneAppProps) {
   const [draft, setDraft] = useState("");
   const bodyRef = useRef<HTMLDivElement>(null);
   const [title, ...rest] = lines;
@@ -91,4 +91,4 @@ function NotesState({ seat, lines, shown, reducedMotion }: PhoneStateProps) {
   );
 }
 
-export default memo(NotesState);
+export default memo(NotesApp);

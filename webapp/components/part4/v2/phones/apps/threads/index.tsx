@@ -1,7 +1,7 @@
 "use client";
 
 import { memo, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import type { PhoneStateProps } from "../types";
+import type { PhoneAppProps } from "../types";
 import { ThreadsIcon, ThreadsLogo, type ThreadsIconName } from "./icons";
 import styles from "./threads.module.css";
 import { follow } from "../follow";
@@ -111,7 +111,7 @@ function Post({ item }: { item: Item }) {
   );
 }
 
-function ThreadsState({ seat, lines, replies, shown, reducedMotion, act }: PhoneStateProps) {
+function ThreadsApp({ seat, lines, replies, shown, reducedMotion, act }: PhoneAppProps) {
   const me = ME[seat % ME.length]!;
   const [draft, setDraft] = useState("");
   const feedRef = useRef<HTMLDivElement>(null);
@@ -232,4 +232,4 @@ function ThreadsState({ seat, lines, replies, shown, reducedMotion, act }: Phone
   );
 }
 
-export default memo(ThreadsState);
+export default memo(ThreadsApp);

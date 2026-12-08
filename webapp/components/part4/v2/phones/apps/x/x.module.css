@@ -16,7 +16,7 @@
   background: var(--bg);
   color: var(--text);
   color-scheme: dark;
-  font-family: var(--ios-font);
+  font-family: var(--x-font);
   font-size: 15px;
   line-height: 20px;
   letter-spacing: normal;
@@ -274,7 +274,7 @@
   margin: 0;
   padding: 4px 0;
   border: 0;
-  font: 400 17px/24px var(--ios-font);
+  font: 400 17px/24px var(--x-font);
   letter-spacing: normal;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -352,7 +352,7 @@
   border-radius: 9999px;
   background: var(--blue);
   color: #fff;
-  font: 700 15px/20px var(--ios-font);
+  font: 700 15px/20px var(--x-font);
   cursor: pointer;
 }
 

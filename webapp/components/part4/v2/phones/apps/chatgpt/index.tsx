@@ -1,7 +1,7 @@
 "use client";
 
 import { memo, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import type { PhoneStateProps } from "../types";
+import type { PhoneAppProps } from "../types";
 import styles from "./chatgpt.module.css";
 import { follow } from "../follow";
 
@@ -80,7 +80,7 @@ type Row =
   | { kind: "user"; key: string; text: string }
   | { kind: "assistant"; key: string; text: string; streaming: boolean };
 
-function ChatGptState({ lines, replies, shown, reducedMotion, act }: PhoneStateProps) {
+function ChatGptApp({ lines, replies, shown, reducedMotion, act }: PhoneAppProps) {
   const [draft, setDraft] = useState("");
   const threadRef = useRef<HTMLDivElement>(null);
 
@@ -222,4 +222,4 @@ function ChatGptState({ lines, replies, shown, reducedMotion, act }: PhoneStateP
   );
 }
 
-export default memo(ChatGptState);
+export default memo(ChatGptApp);

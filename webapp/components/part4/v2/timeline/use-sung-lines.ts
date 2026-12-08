@@ -21,8 +21,15 @@ function typedCharacters(cue: LyricCue) {
   return span <= 0 ? length : Math.min(length, Math.max(1, Math.ceil((elapsed / span) * length)));
 }
 
-export function useSungLines(cue: LyricCue, limit: number) {
+/**
+ * How finely the newest word arrives: character by character, or whole.
+ * Every phone on a page renders again at each step, so a crowded field takes
+ * the line a word at a time.
+ */
+export type Grain = "character" | "word";
+
+export function useSungLines(cue: LyricCue, limit: number, grain: Grain = "character") {
   const { lyricCues, wordTimings, wordIndex } = cue;
-  const typed = typedCharacters(cue);
+  const typed = grain === "word" ? Infinity : typedCharacters(cue);
   return useMemo(() => sungLines(lyricCues, wordTimings, wordIndex, limit, typed), [limit, lyricCues, typed, wordIndex, wordTimings]);
 }

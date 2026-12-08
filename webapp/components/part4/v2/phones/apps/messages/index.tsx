@@ -2,7 +2,7 @@
 
 import { memo, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { formatSongClock } from "../../../clock/wall-clock";
-import { contactFor, type PhoneStateProps } from "../types";
+import { contactFor, type PhoneAppProps } from "../types";
 import styles from "./messages.module.css";
 import { follow } from "../follow";
 import { pendingLine, sentLines, TypedLyric, typedField } from "../compose";
@@ -37,7 +37,7 @@ function Glyph({ name }: { name: "back" | "video" | "plus" | "mic" | "send" | "c
   }
 }
 
-function MessagesState({ direction, seat, lines, replies, shown, reducedMotion, act }: PhoneStateProps) {
+function MessagesApp({ direction, seat, lines, replies, shown, reducedMotion, act }: PhoneAppProps) {
   const contact = contactFor(seat);
   const [draft, setDraft] = useState("");
   const threadRef = useRef<HTMLDivElement>(null);
@@ -161,4 +161,4 @@ function MessagesState({ direction, seat, lines, replies, shown, reducedMotion, 
   );
 }
 
-export default memo(MessagesState);
+export default memo(MessagesApp);

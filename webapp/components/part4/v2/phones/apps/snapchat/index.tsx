@@ -1,7 +1,7 @@
 "use client";
 
 import { memo, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { contactFor, type PhoneStateProps } from "../types";
+import { contactFor, type PhoneAppProps } from "../types";
 import styles from "./snapchat.module.css";
 import { follow } from "../follow";
 import { pendingLine, sentLines, TypedLyric, typedField } from "../compose";
@@ -62,7 +62,7 @@ function Silhouette({ tint, size }: { tint: string; size: number }) {
   );
 }
 
-function SnapchatState({ direction, seat, lines, replies, shown, reducedMotion, act }: PhoneStateProps) {
+function SnapchatApp({ direction, seat, lines, replies, shown, reducedMotion, act }: PhoneAppProps) {
   const sent = direction === "sent";
   const contact = contactFor(seat);
   const name = contact.name.toUpperCase();
@@ -186,4 +186,4 @@ function SnapchatState({ direction, seat, lines, replies, shown, reducedMotion, 
   );
 }
 
-export default memo(SnapchatState);
+export default memo(SnapchatApp);

@@ -2,7 +2,7 @@
 
 import { memo } from "react";
 import { SONG_DATE } from "../../../clock/wall-clock";
-import type { PhoneStateProps } from "../types";
+import type { PhoneAppProps } from "../types";
 import { contactFor } from "../types";
 import { wallpaperOf } from "../../wallpapers";
 import styles from "./ai-summary.module.css";
@@ -63,7 +63,7 @@ function MessagesIcon() {
   );
 }
 
-function AiSummaryState({ seat, lines, clock, shown, act }: PhoneStateProps) {
+function AiSummaryApp({ seat, lines, clock, shown, act }: PhoneAppProps) {
   const contact = contactFor(seat);
   const newest = lines.at(-1);
   const total = PRIOR + lines.length;
@@ -113,4 +113,4 @@ function AiSummaryState({ seat, lines, clock, shown, act }: PhoneStateProps) {
   );
 }
 
-export default memo(AiSummaryState);
+export default memo(AiSummaryApp);

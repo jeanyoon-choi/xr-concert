@@ -2,7 +2,7 @@
 
 import { memo, useMemo, useState, type FormEvent, type KeyboardEvent } from "react";
 import { plain } from "../../../song/lines";
-import type { PhoneStateProps } from "../types";
+import type { PhoneAppProps } from "../types";
 import { SafariBar } from "./chrome";
 import styles from "./safari.module.css";
 
@@ -75,7 +75,7 @@ function predictions(typed: string, full: string): Suggestion[] {
   });
 }
 
-function SafariState({ lines, replies, shown, act }: PhoneStateProps) {
+function SafariApp({ lines, replies, shown, act }: PhoneAppProps) {
   const [draft, setDraft] = useState<string | null>(null);
   const last = lines.at(-1);
   const query = draft ?? last?.text ?? "";
@@ -195,4 +195,4 @@ function SafariState({ lines, replies, shown, act }: PhoneStateProps) {
   );
 }
 
-export default memo(SafariState);
+export default memo(SafariApp);
