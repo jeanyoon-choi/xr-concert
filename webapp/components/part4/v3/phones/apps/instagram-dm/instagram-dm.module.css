@@ -361,3 +361,7 @@
 
 /* The composer's height is its minimum while a line is typed in it (apps/compose.module.css). */
 .composer { min-height: 42px; }
+
+/* A bubble that holds the lyric is zoomed by the lyric scale (phone.module.css), and its cap with it: divided
+   back, so it is as wide on the glass as any other bubble may be. */
+.bubble[data-lyric] { max-width: calc(262px / var(--lyric-scale, 1)); }

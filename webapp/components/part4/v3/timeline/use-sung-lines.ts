@@ -12,13 +12,20 @@ import { LYRIC_LEAD_MS, type LyricCue } from "./use-lyric-cue";
 /** A typist's pace per character, capped so a word finishes before the next one. */
 const CHARACTER_MS = 55;
 
-function typedCharacters(cue: LyricCue) {
+/** How long a line stands in the composer, typed to its last character, before it is sent. */
+const SEND_BEAT_MS = 380;
+
+/** How much of the newest word is typed, and whether it has stood whole for a beat. */
+function typing(cue: LyricCue) {
   const word = cue.wordIndex >= 0 ? cue.wordTimings[cue.wordIndex] : undefined;
-  if (!word) return Infinity;
+  if (!word) return { characters: Infinity, rested: true };
   const length = word.word.length;
   const span = Math.min(length * CHARACTER_MS, word.durationMs * 0.8);
   const elapsed = cue.currentTimeMs + LYRIC_LEAD_MS - word.startMs;
-  return span <= 0 ? length : Math.min(length, Math.max(1, Math.ceil((elapsed / span) * length)));
+  return {
+    characters: span <= 0 ? length : Math.min(length, Math.max(1, Math.ceil((elapsed / span) * length))),
+    rested: elapsed >= span + SEND_BEAT_MS,
+  };
 }
 
 /**
@@ -30,6 +37,13 @@ export type Grain = "character" | "word";
 
 export function useSungLines(cue: LyricCue, limit: number, grain: Grain = "character") {
   const { lyricCues, wordTimings, wordIndex } = cue;
-  const typed = grain === "word" ? Infinity : typedCharacters(cue);
-  return useMemo(() => sungLines(lyricCues, wordTimings, wordIndex, limit, typed), [limit, lyricCues, typed, wordIndex, wordTimings]);
+  const { characters, rested } = typing(cue);
+  const typed = grain === "word" ? Infinity : characters;
+  // A message is sent only after its last word has been typed out and has stood for a beat: the whole line
+  // is read in the composer first. (Sent in the same moment as its last character, it looked sent
+  // unfinished.) Only the last word's matters, so this turns once a line.
+  const word = wordIndex >= 0 ? wordTimings[wordIndex] : undefined;
+  const last = word ? word.wordIndex === lyricCues[word.cueIndex]!.length - 1 : false;
+  const finished = !word || (last && rested);
+  return useMemo(() => sungLines(lyricCues, wordTimings, wordIndex, limit, typed, finished), [finished, limit, lyricCues, typed, wordIndex, wordTimings]);
 }

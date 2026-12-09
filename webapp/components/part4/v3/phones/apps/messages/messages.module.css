@@ -174,6 +174,34 @@
   to { transform: none; }
 }
 
+/*
+ * Sending, as iMessage does it: the words leave the field and become the
+ * bubble. It starts down at the field, over to the left where the text was
+ * typed, still black on no ground, and rises into its place turning blue;
+ * "Delivered" comes a moment after it has landed.
+ */
+.bubble[data-side="out"][data-arriving] {
+  transform-origin: 100% 100%;
+  animation: send 460ms cubic-bezier(0.22, 0.9, 0.24, 1) both;
+}
+
+@keyframes send {
+  0% { transform: translate(-30px, 50px); background-color: rgb(0 122 255 / 0); color: #000; }
+  45% { background-color: #007aff; color: #fff; }
+  100% { transform: none; background-color: #007aff; color: #fff; }
+}
+
+/* The tail is the bubble's own colour, and comes with it. */
+.bubble[data-side="out"][data-arriving]::before,
+.bubble[data-side="out"][data-arriving]::after { animation: fade-in 200ms 220ms both; }
+
+.bubble[data-side="out"][data-arriving] + .receipt { animation: fade-in 260ms 720ms both; }
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
 .outgoing {
   display: flex;
   flex-direction: column;
@@ -270,9 +298,17 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bubble[data-arriving] { animation: none; }
+  .bubble[data-arriving],
+  .bubble[data-side="out"][data-arriving],
+  .bubble[data-side="out"][data-arriving]::before,
+  .bubble[data-side="out"][data-arriving]::after,
+  .bubble[data-side="out"][data-arriving] + .receipt { animation: none; }
 }
 
 /* The exchange before the song, and the stamp the lyric opens with. */
 .rows > .receipt { align-self: flex-end; }
 .stamp:not(:first-child) { margin-top: 14px; }
+
+/* A bubble that holds the lyric is zoomed by the lyric scale (phone.module.css), and its cap with it: divided
+   back, so it is as wide on the glass as any other bubble may be. */
+.bubble[data-lyric] { max-width: calc(264px / var(--lyric-scale, 1)); }

@@ -287,13 +287,15 @@
 
 /*
  * Text size and weight (index.tsx PhoneLyricStyle): only the element an app marks
- * data-lyric grows — type and its own bubble or box together — and it never
- * grows wider than the row it sits in. The rest of the interface keeps its
+ * data-lyric grows — type and its own bubble or box together. A bubble keeps
+ * the width it may take: each app divides its bubble's cap by the scale
+ * (zoom multiplies every length of the element, its max-width too; left
+ * alone, or lifted to the row's whole width as it was first, bubbles grew fat
+ * and ran to the glass's edge). The rest of the interface keeps its
  * size.
  */
 .phone[data-lyric-scaled] [data-lyric] {
   zoom: var(--lyric-scale);
-  max-width: 100%;
 }
 
 /* Something inside the lyric's element that is not the lyric (a bubble's

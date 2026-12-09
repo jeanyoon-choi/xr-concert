@@ -4,6 +4,7 @@ import { createContext, memo, useCallback, useContext, useEffect, useMemo, useRe
 import type { SungLine } from "../../song/lines";
 import { PhoneSurface } from "../../surface";
 import type { PhoneApp } from "../apps/groups";
+import { PhoneLockStyle } from "../apps/lock/style";
 import { PHONE_APPS } from "../apps/registry";
 import type { Direction, PhoneAction, Reply } from "../apps/types";
 import { MOVE_MS } from "../score";
@@ -96,13 +97,15 @@ function Wifi({ arcs }: { arcs: number }) {
  * one is carried up with it, like one scrolled sheet; transform only. The
  * next app is mounted ahead, out of sight below, under the same key, so when
  * the move starts nothing mounts: the layer only starts moving. The old app
- * is dropped as soon as the move ends.
+ * is dropped as soon as the move ends. `still`: the new app is there at once.
  */
-function Slide({ id, children, next }: { id: string; children: ReactNode; next: { id: string; node: ReactNode } | null }) {
+function Slide({ id, children, next, still }: { id: string; children: ReactNode; next: { id: string; node: ReactNode } | null; still: boolean }) {
   const [current, setCurrent] = useState({ id, node: children });
   const [leaving, setLeaving] = useState<{ id: string; node: ReactNode } | null>(null);
   if (current.id !== id) {
-    setLeaving({ id: current.id, node: current.node });
+    // Under the lock screen the app changes at once: there is nothing to see of a scroll, and it must be
+    // over before the lock screen lifts.
+    setLeaving(still ? null : { id: current.id, node: current.node });
     setCurrent({ id, node: children });
   }
   const node = current.id === id ? children : current.node;
@@ -142,6 +145,9 @@ function PhoneView({ seat, width, lines, app, upcoming, locked, lineKey, clock, 
   const status = useMemo(() => statusOf(seat), [seat]);
   const lyric = useContext(PhoneLyricStyle);
   const direction = useContext(PhoneDirection);
+  // Under a typographic lock line the glass is the line's alone: the home indicator goes too.
+  const lockStyle = useContext(PhoneLockStyle);
+  const bare = lockShown && lockStyle === "type";
 
   // The line a reply follows is read when the reply is sent, so `act` keeps
   // its identity while the line is typed.
@@ -188,7 +194,7 @@ function PhoneView({ seat, width, lines, app, upcoming, locked, lineKey, clock, 
       data-reduced-motion={reducedMotion || undefined}
     >
       <div className={styles.glass}>
-        <Slide id={appShown} next={upcoming && !openedNow ? { id: upcoming, node: renderApp(upcoming, false) } : null}>
+        <Slide id={appShown} still={lockShown} next={upcoming && !openedNow ? { id: upcoming, node: renderApp(upcoming, false) } : null}>
           {renderApp(appShown, !lockShown)}
         </Slide>
         <div className={styles.lockLayer} data-state="lock" data-shown={lockShown || undefined}>
@@ -206,7 +212,7 @@ function PhoneView({ seat, width, lines, app, upcoming, locked, lineKey, clock, 
           </span>
         </div>
         <span className={styles.island} aria-hidden="true" />
-        <span className={styles.homeIndicator} data-tone={tone} aria-hidden="true" />
+        {bare ? null : <span className={styles.homeIndicator} data-tone={tone} aria-hidden="true" />}
       </div>
     </div>
     </PhoneSurface>

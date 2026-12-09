@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { APPS, APP_GROUPS, type PhoneApp } from "../apps/groups";
 import { PHONE_APPS } from "../apps/registry";
+import { LOCK_FACES, LOCK_INKS, LOCK_STYLES, type LockStyle, type LockType } from "../apps/lock/style";
 import type { Direction } from "../apps/types";
-import { FORMATIONS, formationKey, formationLabel, sameFormation, type Formation } from "../formation";
-import { FLAT_LAYOUTS, SPACE_LAYOUTS, type FieldLayout } from "../layout";
+import { ARCS, FORMATIONS, formationKey, formationLabel, sameFormation, type Arc, type Formation } from "../formation";
+import { FIELD_LAYOUTS, type FieldLayout } from "../layout";
 import { TEXT_SCALES, type LyricStyle } from "../phone";
 import { SEQUENCE_MODES, type SequenceMode } from "../sequence";
 import styles from "./controls.module.css";
@@ -15,47 +16,124 @@ import styles from "./controls.module.css";
 // button that inverts when open, above a white panel of 13 px headings and
 // 12 px option chips. It never covers the play control.
 
-const LAYOUT_KINDS = [
-  { label: "2D", layouts: FLAT_LAYOUTS },
-  { label: "3D", layouts: SPACE_LAYOUTS },
-] as const;
-
 const DIRECTIONS: readonly { id: Direction; label: string }[] = [
-  { id: "received", label: "Received" },
   { id: "sent", label: "Sent" },
+  { id: "received", label: "Received" },
 ];
+
+// The panel is folds (what an option is about, each under a rule with its
+// current choice beside its title), rows in a fold (one option each, named at
+// the left) and chips in a row (its values).
+
+const FOLD_STORE = "nrf-xr.part4-v3.fold.";
+
+function storedOpen(id: string, fallback: boolean) {
+  try {
+    const value = window.localStorage.getItem(FOLD_STORE + id);
+    return value === null ? fallback : value === "1";
+  } catch {
+    return fallback;
+  }
+}
+
+function storeOpen(id: string, open: boolean) {
+  try {
+    window.localStorage.setItem(FOLD_STORE + id, open ? "1" : "0");
+  } catch {
+    // Storage unavailable: the fold still works, it is only not remembered.
+  }
+}
+
+/**
+ * A fold under a rule, as experiments-jyc goldfishes bubble/9's panels fold (panels/controls.tsx
+ * Section): its title, the current choice after it, and its rows only while open. Whether it is open is
+ * remembered.
+ */
+function Section({ id, title, value, children }: { id: string; title: string; value: string; children: ReactNode }) {
+  const [open, setOpen] = useState(() => storedOpen(id, true));
+  return (
+    <details
+      className={styles.section}
+      open={open}
+      onToggle={(event) => {
+        const next = event.currentTarget.open;
+        if (next === open) return;
+        setOpen(next);
+        storeOpen(id, next);
+      }}
+    >
+      <summary>
+        {title}
+        <span className={styles.value}>{value}</span>
+      </summary>
+      {open ? <div className={styles.body}>{children}</div> : null}
+    </details>
+  );
+}
+
+function Row({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className={styles.row} role="group" aria-label={label}>
+      <span className={styles.label}>{label}</span>
+      <div className={styles.chips}>{children}</div>
+    </div>
+  );
+}
+
+function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: ReactNode }) {
+  return (
+    <button type="button" aria-pressed={on} onClick={onClick}>
+      {children}
+    </button>
+  );
+}
 
 export function Controls({
   sequence,
   onSequence,
   layout,
   direction,
+  lockStyle,
+  onLockStyle,
+  lockType,
+  onLockType,
   lyric,
   formation,
+  arc,
   pool,
   locked,
   onLayout,
   onDirection,
   onLyric,
   onFormation,
+  onArc,
   onPool,
   onLocked,
 }: {
   /** Plain: the field stays as these options have it. Staged: each part of the song has its own shot (sequence/). */
   sequence: SequenceMode;
   onSequence: (sequence: SequenceMode) => void;
-  /** How the phones are arranged on the field, in 2D or in 3D (layout.ts). */
+  /** How the phones are arranged in the scene (layout.ts). */
   layout: FieldLayout;
   onLayout: (layout: FieldLayout) => void;
   /** Who says the lyric in every chat app: the other person (received) or the phone's owner (sent). */
   direction: Direction;
   onDirection: (direction: Direction) => void;
+  /** How a lock line ("We were toxic …") is shown (apps/lock/style.ts). */
+  lockStyle: LockStyle;
+  onLockStyle: (style: LockStyle) => void;
+  /** The typographic lock line's face and ink. */
+  lockType: LockType;
+  onLockType: (type: LockType) => void;
   /** How every phone sets the lyric (phone/index.tsx PhoneLyricStyle). */
   lyric: LyricStyle;
   onLyric: (lyric: LyricStyle) => void;
   /** The phones as rings of so many each (formation.ts). */
   formation: Formation;
   onFormation: (formation: Formation) => void;
+  /** How much of a circle a ring of the cylinder takes. */
+  arc: Arc;
+  onArc: (arc: Arc) => void;
   /** The apps the phones are dealt from; empty deals every app. */
   pool: readonly PhoneApp[];
   onPool: (pool: readonly PhoneApp[]) => void;
@@ -71,91 +149,122 @@ export function Controls({
     <div className={styles.control} data-parametric-play-control>
       {open ? (
         <div id="part4-phone-options" className={styles.panel} role="group" aria-label="Phones">
-          <p className={styles.heading}>Sequence</p>
-          <div className={styles.chips} role="group" aria-label="Sequence">
-            {SEQUENCE_MODES.map(({ id, label }) => (
-              <button key={id} type="button" aria-pressed={sequence === id} onClick={() => onSequence(id)}>
-                {label}
-              </button>
-            ))}
-          </div>
-          <p className={styles.heading}>Layout</p>
-          {LAYOUT_KINDS.map((kind) => (
-            <div key={kind.label} className={styles.group} role="group" aria-label={`${kind.label} layouts`}>
-              <span className={styles.kind}>{kind.label}</span>
-              <div className={styles.chips}>
-                {kind.layouts.map(({ id, label }) => (
-                  <button key={id} type="button" aria-pressed={layout === id} onClick={() => onLayout(id)}>
-                    {label}
+          <Section id="sequence" title="Sequence" value={SEQUENCE_MODES.find((entry) => entry.id === sequence)!.label}>
+            <Row label="Mode">
+              {SEQUENCE_MODES.map(({ id, label }) => (
+                <Chip key={id} on={sequence === id} onClick={() => onSequence(id)}>
+                  {label}
+                </Chip>
+              ))}
+            </Row>
+          </Section>
+
+          <Section id="layout" title="Layout" value={`${FIELD_LAYOUTS.find((entry) => entry.id === layout)!.label} · ${formationLabel(formation)}`}>
+            <Row label="Shape">
+              {FIELD_LAYOUTS.map(({ id, label }) => (
+                <Chip key={id} on={layout === id} onClick={() => onLayout(id)}>
+                  {label}
+                </Chip>
+              ))}
+            </Row>
+            <Row label="Phones">
+              {FORMATIONS.map((entry) => (
+                <Chip key={formationKey(entry)} on={sameFormation(formation, entry)} onClick={() => onFormation(entry)}>
+                  {formationLabel(entry)}
+                </Chip>
+              ))}
+            </Row>
+            <Row label="Arc">
+              {ARCS.map((entry) => (
+                <Chip key={entry} on={arc === entry} onClick={() => onArc(entry)}>
+                  {entry}°
+                </Chip>
+              ))}
+            </Row>
+          </Section>
+
+          <Section id="lock" title="Lock line" value={lockStyle === "type" ? `${LOCK_FACES[lockType.face]!.label} · ${lockType.ink}` : "Notification"}>
+            <Row label="Style">
+              {LOCK_STYLES.map(({ id, label }) => (
+                <Chip key={id} on={lockStyle === id} onClick={() => onLockStyle(id)}>
+                  {label}
+                </Chip>
+              ))}
+            </Row>
+            <Row label="Face">
+              {LOCK_FACES.map((face, index) => (
+                <Chip key={face.label} on={lockType.face === index} onClick={() => onLockType({ ...lockType, face: index })}>
+                  {face.label}
+                </Chip>
+              ))}
+            </Row>
+            <Row label="Ink">
+              {LOCK_INKS.map(({ id, label }) => (
+                <Chip key={id} on={lockType.ink === id} onClick={() => onLockType({ ...lockType, ink: id })}>
+                  {label}
+                </Chip>
+              ))}
+            </Row>
+          </Section>
+
+          <Section id="lyric" title="Lyric" value={`${direction} · ${lyric.scale}×`}>
+            <Row label="Messages">
+              {DIRECTIONS.map(({ id, label }) => (
+                <Chip key={id} on={direction === id} onClick={() => onDirection(id)}>
+                  {label}
+                </Chip>
+              ))}
+            </Row>
+            <Row label="Size">
+              {TEXT_SCALES.map((scale) => (
+                <Chip key={scale} on={lyric.scale === scale} onClick={() => onLyric({ ...lyric, scale })}>
+                  {scale}×
+                </Chip>
+              ))}
+              <Chip on={lyric.bold} onClick={() => onLyric({ ...lyric, bold: !lyric.bold })}>
+                Bold
+              </Chip>
+            </Row>
+          </Section>
+
+          {/* The pool the phones are dealt from, by kind of interface. A chip puts an app in or takes it
+              out; a kind's name does the same for all of it. */}
+          <Section id="apps" title="Apps" value={pool.length === 0 || pool.length === APPS.length ? "all" : `${pool.length} of ${APPS.length}`}>
+            <Row label="Pool">
+              <Chip on={pool.length === APPS.length} onClick={() => onPool(APPS)}>
+                All
+              </Chip>
+              <Chip on={pool.length === 0} onClick={() => onPool([])}>
+                None
+              </Chip>
+              <Chip on={locked} onClick={() => onLocked(!locked)}>
+                {PHONE_APPS.lock.label}
+              </Chip>
+            </Row>
+            {APP_GROUPS.map((group) => {
+              const apps = group.apps.filter((id): id is Exclude<PhoneApp, "lock"> => id !== "lock");
+              const chosen = apps.filter((id) => pool.includes(id));
+              return (
+                <div key={group.id} className={styles.row} role="group" aria-label={group.label}>
+                  <button
+                    type="button"
+                    className={styles.groupName}
+                    aria-pressed={chosen.length === apps.length ? true : chosen.length > 0 ? "mixed" : false}
+                    onClick={() => set(apps, chosen.length < apps.length)}
+                  >
+                    {group.label}
                   </button>
-                ))}
-              </div>
-            </div>
-          ))}
-          <p className={styles.heading}>Phones</p>
-          <div className={styles.chips} role="group" aria-label="Phones">
-            {FORMATIONS.map((entry) => (
-              <button key={formationKey(entry)} type="button" aria-pressed={sameFormation(formation, entry)} onClick={() => onFormation(entry)}>
-                {formationLabel(entry)}
-              </button>
-            ))}
-          </div>
-          <p className={styles.heading}>Messages</p>
-          <div className={styles.chips} role="group" aria-label="Messages">
-            {DIRECTIONS.map(({ id, label }) => (
-              <button key={id} type="button" aria-pressed={direction === id} onClick={() => onDirection(id)}>
-                {label}
-              </button>
-            ))}
-          </div>
-          <p className={styles.heading}>Text size</p>
-          <div className={styles.chips} role="group" aria-label="Text size">
-            {TEXT_SCALES.map((scale) => (
-              <button key={scale} type="button" aria-pressed={lyric.scale === scale} onClick={() => onLyric({ ...lyric, scale })}>
-                {scale}×
-              </button>
-            ))}
-            <button type="button" aria-pressed={lyric.bold} onClick={() => onLyric({ ...lyric, bold: !lyric.bold })}>
-              Bold
-            </button>
-          </div>
-          {/* Apps: the pool the phones are dealt from, by kind of interface. A chip
-              puts an app in or takes it out; a kind's name does the same for all of it. */}
-          <p className={styles.heading}>Apps</p>
-          <div className={styles.chips} role="group" aria-label="All apps">
-            <button type="button" aria-pressed={pool.length === APPS.length} onClick={() => onPool(APPS)}>
-              All
-            </button>
-            <button type="button" aria-pressed={pool.length === 0} onClick={() => onPool([])}>
-              None
-            </button>
-            <button type="button" aria-pressed={locked} onClick={() => onLocked(!locked)}>
-              {PHONE_APPS.lock.label}
-            </button>
-          </div>
-          {APP_GROUPS.map((group) => {
-            const apps = group.apps.filter((id): id is Exclude<PhoneApp, "lock"> => id !== "lock");
-            const chosen = apps.filter((id) => pool.includes(id));
-            return (
-              <div key={group.id} className={styles.group} role="group" aria-label={group.label}>
-                <button
-                  type="button"
-                  className={styles.groupName}
-                  aria-pressed={chosen.length === apps.length ? true : chosen.length > 0 ? "mixed" : false}
-                  onClick={() => set(apps, chosen.length < apps.length)}
-                >
-                  {group.label}
-                </button>
-                <div className={styles.chips}>
-                  {apps.map((id) => (
-                    <button key={id} type="button" aria-pressed={pool.includes(id)} onClick={() => set([id], !pool.includes(id))}>
-                      {PHONE_APPS[id].label}
-                    </button>
-                  ))}
+                  <div className={styles.chips}>
+                    {apps.map((id) => (
+                      <Chip key={id} on={pool.includes(id)} onClick={() => set([id], !pool.includes(id))}>
+                        {PHONE_APPS[id].label}
+                      </Chip>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </Section>
         </div>
       ) : null}
       <button

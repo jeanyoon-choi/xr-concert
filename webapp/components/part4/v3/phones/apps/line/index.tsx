@@ -137,22 +137,47 @@ function LineApp({ direction, seat, lines, replies, shown, reducedMotion, act }:
       <div ref={threadRef} className={styles.thread} data-feed>
         <div className={styles.rows}>
           <p className={styles.date}>Yesterday</p>
-          <div className={styles.incoming}>
-            <span className={styles.avatar} aria-hidden="true" style={{ background: contact.tint }}>{contact.initials}</span>
-            <div className={styles.column}>
-              <div className={styles.line}>
-                <p className={styles.bubble} data-side="in" data-head>did you get the box</p>
+          {/* Yesterday: whoever says the song had been the one texting. */}
+          {sent ? (
+            <>
+              <div className={styles.line} data-side="out">
+                <span className={styles.meta} data-side="out"><span>Read</span><span>6:12 PM</span></span>
+                <p className={styles.bubble} data-side="out" data-head>did you get the box</p>
               </div>
-              <div className={styles.line}>
-                <p className={styles.bubble} data-side="in">your stuff is all in there</p>
-                <span className={styles.meta}><span>6:12 PM</span></span>
+              <div className={styles.line} data-side="out" data-follow>
+                <span className={styles.meta} data-side="out"><span>Read</span><span>6:12 PM</span></span>
+                <p className={styles.bubble} data-side="out">your stuff is all in there</p>
               </div>
-            </div>
-          </div>
-          <div className={styles.line} data-side="out">
-            <span className={styles.meta} data-side="out"><span>Read</span><span>6:40 PM</span></span>
-            <p className={styles.bubble} data-side="out" data-head>yeah. thanks</p>
-          </div>
+              <div className={styles.incoming}>
+                <span className={styles.avatar} aria-hidden="true" style={{ background: contact.tint }}>{contact.initials}</span>
+                <div className={styles.column}>
+                  <div className={styles.line}>
+                    <p className={styles.bubble} data-side="in" data-head>yeah. thanks</p>
+                    <span className={styles.meta}><span>6:40 PM</span></span>
+                  </div>
+                </div>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className={styles.incoming}>
+                <span className={styles.avatar} aria-hidden="true" style={{ background: contact.tint }}>{contact.initials}</span>
+                <div className={styles.column}>
+                  <div className={styles.line}>
+                    <p className={styles.bubble} data-side="in" data-head>did you get the box</p>
+                  </div>
+                  <div className={styles.line}>
+                    <p className={styles.bubble} data-side="in">your stuff is all in there</p>
+                    <span className={styles.meta}><span>6:12 PM</span></span>
+                  </div>
+                </div>
+              </div>
+              <div className={styles.line} data-side="out">
+                <span className={styles.meta} data-side="out"><span>Read</span><span>6:40 PM</span></span>
+                <p className={styles.bubble} data-side="out" data-head>yeah. thanks</p>
+              </div>
+            </>
+          )}
 
           {lines.length ? <p className={styles.date}>Today</p> : null}
 

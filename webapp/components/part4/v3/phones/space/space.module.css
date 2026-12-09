@@ -43,6 +43,8 @@
   border-radius: 55px;
   background: #000;
   backface-visibility: hidden;
+  /* Its size is given; what happens inside one phone is laid out and painted apart from every other. */
+  contain: strict;
   /* A layer of its own, drawn once and moved by the compositor: turning the
      scene never makes the browser draw the phone again. */
   will-change: transform;

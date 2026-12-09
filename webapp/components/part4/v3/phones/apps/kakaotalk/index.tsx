@@ -98,7 +98,15 @@ function KakaoTalkApp({ direction, seat, lines, replies, shown, reducedMotion, a
   const entries = useMemo(() => {
     const said = sent ? sentLines(lines) : lines;
     const lastCue = said.at(-1)?.cueIndex ?? -1;
+    // Earlier today: whoever says the song (`speaker`) had been the one texting; the other said no.
+    const speaker = sent ? "out" : "in";
+    const other = sent ? "in" : "out";
+    const earlier = (kind: "in" | "out", at: number, text: string, time: string): Entry => ({ kind, key: `e${at}`, at, text, time, unread: 0, arriving: false });
     const list: Entry[] = [
+      earlier(speaker, -4, "자?", EARLIER.a),
+      earlier(speaker, -3, "잠깐 통화 돼?", EARLIER.a),
+      earlier(other, -2, "아니", EARLIER.me),
+      earlier(speaker, -1, "알겠어 미안", EARLIER.c),
       ...said.map((line): Entry => ({
         kind: sent ? "out" : "in",
         key: `l${line.cueIndex}`,
@@ -161,38 +169,6 @@ function KakaoTalkApp({ direction, seat, lines, replies, shown, reducedMotion, a
             <Glyph name="calendar" />
             {TODAY}
           </p>
-
-          <div className={styles.incoming}>
-            <Profile friend={ex} />
-            <div className={styles.column}>
-              <span className={styles.name}>{ex.name}</span>
-              <div className={styles.line}>
-                <p className={styles.bubble} data-side="in" data-head>자?</p>
-              </div>
-              <div className={styles.line}>
-                <p className={styles.bubble} data-side="in">잠깐 통화 돼?</p>
-                <Meta unread={0} time={EARLIER.a} side="in" />
-              </div>
-            </div>
-          </div>
-
-          <div className={styles.outgoing}>
-            <div className={styles.line} data-side="out">
-              <Meta unread={0} time={EARLIER.me} side="out" />
-              <p className={styles.bubble} data-side="out" data-head>아니</p>
-            </div>
-          </div>
-
-          <div className={styles.incoming}>
-            <Profile friend={ex} />
-            <div className={styles.column}>
-              <span className={styles.name}>{ex.name}</span>
-              <div className={styles.line}>
-                <p className={styles.bubble} data-side="in" data-head>알겠어 미안</p>
-                <Meta unread={0} time={EARLIER.c} side="in" />
-              </div>
-            </div>
-          </div>
 
           {entries.map((entry, index) => {
             const previous = index > 0 ? entries[index - 1] : undefined;

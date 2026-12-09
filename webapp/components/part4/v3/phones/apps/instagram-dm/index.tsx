@@ -184,16 +184,30 @@ function InstagramDmApp({ direction, seat, lines, replies, shown, reducedMotion,
           </div>
 
           <p className={styles.stamp}>Aug 23, 01:12</p>
-          <div className={styles.inRow}>
-            {avatar(false)}
-            {bubble("p1", "in", "you up?", true, false)}
-          </div>
-          <div className={styles.inRow}>
-            {avatar(true)}
-            {bubble("p2", "in", "i saw your playlist lol", false, true)}
-          </div>
-          <div className={styles.outRow}>{bubble("p3", "out", "go to sleep", true, true)}</div>
-          {!hasSent ? <span className={styles.seen}>Seen</span> : null}
+          {/* An earlier night: whoever says the song had been the one messaging. */}
+          {sent ? (
+            <>
+              <div className={styles.outRow}>{bubble("p1", "out", "you up?", true, false)}</div>
+              <div className={styles.outRow}>{bubble("p2", "out", "i saw your playlist lol", false, true)}</div>
+              <div className={styles.inRow} data-gap>
+                {avatar(true)}
+                {bubble("p3", "in", "go to sleep", true, true)}
+              </div>
+            </>
+          ) : (
+            <>
+              <div className={styles.inRow}>
+                {avatar(false)}
+                {bubble("p1", "in", "you up?", true, false)}
+              </div>
+              <div className={styles.inRow}>
+                {avatar(true)}
+                {bubble("p2", "in", "i saw your playlist lol", false, true)}
+              </div>
+              <div className={styles.outRow}>{bubble("p3", "out", "go to sleep", true, true)}</div>
+              {!hasSent ? <span className={styles.seen}>Seen</span> : null}
+            </>
+          )}
 
           {lines.length ? (
             <>

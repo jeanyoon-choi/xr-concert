@@ -22,7 +22,6 @@ import ThreadsApp from "./threads";
 import TikTokApp from "./tiktok";
 import VoicemailApp from "./voicemail";
 import MailApp from "./mail";
-import AiSummaryApp from "./ai-summary";
 import SafariApp from "./safari";
 import NaverApp from "./naver";
 import EverytimeApp from "./everytime";
@@ -74,7 +73,6 @@ export const PHONE_APPS: Readonly<Record<PhoneApp, PhoneAppDefinition>> = {
   notes: state("notes", "Notes", NotesApp, "dark", 24),
   "voicemail": state("voicemail", "Voicemail", VoicemailApp, "dark", 8),
   "mail": state("mail", "Mail", MailApp, "light", 10),
-  "ai-summary": state("ai-summary", "Notification summary", AiSummaryApp, "light", 6),
   "safari": state("safari", "Safari", SafariApp, "dark", 8),
   "naver": state("naver", "NAVER 지식iN", NaverApp, "light", 8),
   "everytime": state("everytime", "에브리타임", EverytimeApp, "dark", 40),

@@ -132,8 +132,9 @@ function TelegramApp({ direction, seat, lines, replies, clock, shown, reducedMot
       <div ref={threadRef} className={styles.thread} data-feed>
         <div className={styles.rows}>
           <p className={styles.date}><span>Yesterday</span></p>
-          <Bubble side="in" first last text="i didn't mean that" meta={<Meta time="22:14" edited />} />
-          <Bubble side="out" first last text="You always say that." meta={<Meta time="22:31" status="read" />} />
+          {/* Yesterday: whoever says the song had sent, and edited, the first of these. */}
+          <Bubble side={sent ? "out" : "in"} first last text="i didn't mean that" meta={<Meta time="22:14" edited status={sent ? "read" : undefined} />} />
+          <Bubble side={sent ? "in" : "out"} first last text="You always say that." meta={<Meta time="22:31" status={sent ? undefined : "read"} />} />
           {lines.length ? <p className={styles.date}><span>Today</span></p> : null}
           {rows.map((row) => (
             <Bubble

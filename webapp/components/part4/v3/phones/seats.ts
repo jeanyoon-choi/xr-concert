@@ -1,5 +1,5 @@
 import type { SungLine } from "../song/lines";
-import type { Formation } from "./formation";
+import type { Arc, Formation } from "./formation";
 import type { PhoneScore } from "./score";
 
 // What every layout is given, and what it hands each seat's phone. A layout
@@ -12,6 +12,10 @@ export type FieldProps = {
   /** The phones as a formation, and how many that is. */
   formation: Formation;
   phones: number;
+  /** How much of a circle a ring takes (3D rings only). */
+  arc: Arc;
+  /** Whether one phone, the nearest, fills the picture (3D only). */
+  focus: boolean;
   /** Hold every phone on its lock screen. */
   locked: boolean;
   score: PhoneScore;

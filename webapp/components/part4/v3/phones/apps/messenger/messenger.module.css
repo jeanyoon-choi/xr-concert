@@ -294,3 +294,7 @@ button.like:focus-visible { outline: 2px solid #0e79ff; outline-offset: 2px; bor
   align-self: auto;
   margin: 0;
 }
+
+/* A bubble that holds the lyric is zoomed by the lyric scale (phone.module.css), and its cap with it: divided
+   back, so it is as wide on the glass as any other bubble may be. */
+.bubble[data-lyric] { max-width: calc(260px / var(--lyric-scale, 1)); }

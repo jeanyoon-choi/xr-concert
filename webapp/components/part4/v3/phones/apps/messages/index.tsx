@@ -101,14 +101,32 @@ function MessagesApp({ direction, seat, lines, replies, shown, reducedMotion, ac
           <p className={styles.stamp}>
             <b>Yesterday</b> 23:48
           </p>
-          <p className={styles.bubble} data-side="in">are you still up</p>
-          <p className={styles.bubble} data-side="in" data-tail>
-            can we talk
-          </p>
-          <p className={styles.bubble} data-side="out" data-tail>
-            Not tonight.
-          </p>
-          <span className={styles.receipt}>Read 23:52</span>
+          {/* Last night: whoever says the song had been the one texting. */}
+          {direction === "sent" ? (
+            <>
+              <p className={styles.bubble} data-side="out">are you still up</p>
+              <div className={styles.outgoing}>
+                <p className={styles.bubble} data-side="out" data-tail>
+                  can we talk
+                </p>
+                <span className={styles.receipt}>Read 23:49</span>
+              </div>
+              <p className={styles.bubble} data-side="in" data-tail>
+                Not tonight.
+              </p>
+            </>
+          ) : (
+            <>
+              <p className={styles.bubble} data-side="in">are you still up</p>
+              <p className={styles.bubble} data-side="in" data-tail>
+                can we talk
+              </p>
+              <p className={styles.bubble} data-side="out" data-tail>
+                Not tonight.
+              </p>
+              <span className={styles.receipt}>Read 23:52</span>
+            </>
+          )}
           {lines.length ? (
             <p className={styles.stamp}>
               <b>Today</b> {formatSongClock(lines[0]!.startMs)}

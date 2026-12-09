@@ -1,6 +1,6 @@
 import { Object3D, Quaternion, Vector3 } from "three";
 import { PHONE_FRAME } from "../../surface";
-import { phoneCount, type Formation } from "../formation";
+import { phoneCount, type Arc, type Formation } from "../formation";
 import type { SpaceLayout } from "./layouts";
 
 // Where each phone stands in space. Pure: lengths are phone points (a phone
@@ -17,7 +17,7 @@ export type Arrangement = {
   readonly stand: "outside" | "inside";
   /** The radius of the ring the eye stands in when inside. */
   readonly radius: number;
-  /** One phone alone is looked at from straight before it; more, from a little above and to the side. */
+  /** How it is framed from the front: a flat arrangement (one phone, a wall) by its own width and height, so it fills the picture; a round one ("angle") by the sphere that holds it. */
   readonly view: "front" | "angle";
 };
 
@@ -42,24 +42,33 @@ function share(count: number, weights: readonly number[]) {
 }
 
 /**
- * Whole, level rings of phones standing upright on a cylinder, one above
- * another. `facing` 1: every screen faces outward. −1: every screen faces
- * the axis, and the eye stands inside.
+ * Level rings of phones standing upright on a cylinder, one above another.
+ * `facing` 1: every screen faces outward. −1: every screen faces the axis.
+ *
+ * `arc` is how much of the circle a ring takes. 360: the whole of it; facing
+ * the axis, the eye then stands inside. Less: the same phones, as far apart,
+ * on that arc of a wider circle, the arc's middle straight before the eye —
+ * a wall bowed toward the eye (facing outward) or away from it (facing the
+ * axis), each phone turned only a little from its neighbour.
  */
-function cylinder({ rows, around }: Formation, facing: 1 | -1): Arrangement {
-  const radius = around === 1 ? 0 : ringRadius(around);
+function cylinder({ rows, around }: Formation, facing: 1 | -1, arc: Arc): Arrangement {
+  const whole = arc >= 360;
+  const step = ((arc / 180) * Math.PI) / around;
+  const radius = around === 1 ? 0 : (W * (1 + GAP)) / step;
+  // Where the arc's middle is: the near side of the circle when the screens face outward, the far side when they face the axis.
+  const middle = facing === 1 ? 0 : Math.PI;
   const pitch = H * (1 + GAP);
   const places: Placement[] = [];
   for (let ring = 0; ring < rows; ring += 1) {
     for (let index = 0; index < around; index += 1) {
-      const angle = (index / around) * Math.PI * 2;
+      const angle = whole ? index * step : middle + (index - (around - 1) / 2) * step;
       places.push({
         position: new Vector3(Math.sin(angle) * radius, ((rows - 1) / 2 - ring) * pitch, Math.cos(angle) * radius),
         quaternion: aboutY(facing === 1 ? angle : angle + Math.PI),
       });
     }
   }
-  return { places, stand: facing === 1 ? "outside" : "inside", radius, view: places.length === 1 ? "front" : "angle" };
+  return { places, stand: whole && facing === -1 ? "inside" : "outside", radius, view: whole && places.length > 1 ? "angle" : "front" };
 }
 
 /**
@@ -94,9 +103,9 @@ function sphere(formation: Formation, facing: 1 | -1): Arrangement {
   return { places, stand: facing === 1 ? "outside" : "inside", radius, view: places.length === 1 ? "front" : "angle" };
 }
 
-export const ARRANGEMENTS: Readonly<Record<SpaceLayout, (formation: Formation) => Arrangement>> = {
-  cylinder: (formation) => cylinder(formation, 1),
-  "cylinder-in": (formation) => cylinder(formation, -1),
+export const ARRANGEMENTS: Readonly<Record<SpaceLayout, (formation: Formation, arc: Arc) => Arrangement>> = {
+  cylinder: (formation, arc) => cylinder(formation, 1, arc),
+  "cylinder-in": (formation, arc) => cylinder(formation, -1, arc),
   sphere: (formation) => sphere(formation, 1),
   "sphere-in": (formation) => sphere(formation, -1),
 };

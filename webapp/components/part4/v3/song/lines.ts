@@ -19,12 +19,19 @@ export type SungLine = {
   readonly startMs: number;
   /** True while this line is being sung. */
   readonly current: boolean;
+  /**
+   * True once the whole line has been typed: every word begun and the last
+   * one typed out. A message is sent only then — never while its last word is
+   * still being typed.
+   */
+  readonly typed: boolean;
 };
 
 /**
  * The arrived lines, oldest first, at most `limit`; the last one may be
  * partial. `typed` is how many characters of the newest word are typed
  * (default: all of it), so a line grows character by character.
+ * `finished` says whether the newest word has been typed out.
  */
 export function sungLines(
   cues: readonly (readonly string[])[],
@@ -32,6 +39,7 @@ export function sungLines(
   wordIndex: number,
   limit: number,
   typed = Infinity,
+  finished = true,
 ): SungLine[] {
   if (wordIndex < 0 || limit < 1) return [];
   const now = timings[wordIndex]!;
@@ -58,6 +66,7 @@ export function sungLines(
       full: words.join(" "),
       startMs: starts.get(cueIndex) ?? now.startMs,
       current,
+      typed: !current || (sung === words.length && finished),
     });
   }
   return lines;

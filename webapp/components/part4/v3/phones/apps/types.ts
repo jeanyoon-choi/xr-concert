@@ -20,8 +20,11 @@ export type PhoneAction =
 
 /**
  * Who says the lyric in a chat with one other person (the options control's
- * "Messages"): "received", the other person sends each line to this phone;
- * "sent", this phone's owner sends each line to them. Every chat app follows
+ * "Messages"). The song is the phone's owner speaking to her ex ("you were
+ * jealous and possessive … you had me participating"), so "sent" is how the
+ * page opens: this phone's owner sends each line to them. "received": the
+ * other person sends each line to this phone. The exchange from before the
+ * song follows it too: whoever says the song had been the one writing. Every chat app follows
  * it, so a field never mixes the two. Apps that are not a chat with a person
  * ignore it.
  */

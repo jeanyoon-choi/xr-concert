@@ -98,18 +98,20 @@ function DiscordApp({ direction, seat, lines, replies, shown, reducedMotion, act
   const contact = contactFor(seat);
   const ex: Member = useMemo(() => ({ name: contact.name.toLowerCase(), avatar: seat % 3 }), [contact.name, seat]);
   const poster = sent ? ME : ex;
+  const other = sent ? ex : ME;
   const [draft, setDraft] = useState("");
   const feedRef = useRef<HTMLDivElement>(null);
 
   // Earlier today, between the two of them.
   const prior: readonly Post[] = useMemo(
     () => [
-      { key: "p1", who: ex, minute: minuteOf(AT.p1), time: AT.p1, text: "you left your charger at mine" },
-      { key: "p2", who: ME, minute: minuteOf(AT.p2), time: AT.p2, text: "keep it" },
-      { key: "p3", who: ME, minute: minuteOf(AT.p2), time: AT.p2, text: "stop messaging me here" },
-      { key: "p4", who: ex, minute: minuteOf(AT.p4), time: AT.p4, text: "ok" },
+      // Whoever says the song (`poster`) had been the one writing; the other told them to stop.
+      { key: "p1", who: poster, minute: minuteOf(AT.p1), time: AT.p1, text: "you left your charger at mine" },
+      { key: "p2", who: other, minute: minuteOf(AT.p2), time: AT.p2, text: "keep it" },
+      { key: "p3", who: other, minute: minuteOf(AT.p2), time: AT.p2, text: "stop messaging me here" },
+      { key: "p4", who: poster, minute: minuteOf(AT.p4), time: AT.p4, text: "ok" },
     ],
-    [ex],
+    [other, poster],
   );
 
   // Lines and replies in song order: a reply sits after the line it followed.

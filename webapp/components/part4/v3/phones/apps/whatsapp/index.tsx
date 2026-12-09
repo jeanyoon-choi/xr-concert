@@ -48,12 +48,12 @@ function WhatsAppApp({ direction, seat, lines, replies, clock, shown, reducedMot
 
   const last = lines.at(-1);
   // Whoever says the lyric types while a line is being sung; the message is sent when it ends.
-  const writing = Boolean(last && last.current && last.sung < last.words.length);
+  const writing = Boolean(last && !last.typed);
   const typing = writing && !sent;
   const typed = writing && sent && !draft ? last!.text : "";
 
   const rows = useMemo(() => {
-    const landed = lines.filter((line) => !(line.current && line.sung < line.words.length));
+    const landed = lines.filter((line) => line.typed);
     const startOf = new Map(lines.map((line) => [line.cueIndex, line.startMs]));
     const lastLanded = landed.at(-1)?.cueIndex;
     const entries: Entry[] = [
@@ -129,17 +129,18 @@ function WhatsAppApp({ direction, seat, lines, replies, clock, shown, reducedMot
       <div ref={threadRef} className={styles.thread} data-feed>
         <div className={styles.rows}>
           <p className={styles.day}><span>Yesterday</span></p>
-          <p className={styles.bubble} data-side="in">
+          {/* Yesterday: whoever says the song had been the one texting. */}
+          <p className={styles.bubble} data-side={sent ? "out" : "in"}>
             you left your hoodie here
-            <Meta time="23:41" />
+            <Meta time="23:41" status={sent ? "read" : undefined} />
           </p>
-          <p className={styles.bubble} data-side="in" data-tail>
+          <p className={styles.bubble} data-side={sent ? "out" : "in"} data-tail>
             should i just keep it
-            <Meta time="23:41" />
+            <Meta time="23:41" status={sent ? "read" : undefined} />
           </p>
-          <p className={styles.bubble} data-side="out" data-tail>
+          <p className={styles.bubble} data-side={sent ? "in" : "out"} data-tail>
             Keep it. Don&apos;t text me.
-            <Meta time="23:50" status="read" />
+            <Meta time="23:50" status={sent ? undefined : "read"} />
           </p>
           {firstLine ? <p className={styles.day}><span>Today</span></p> : null}
           {rows.map((row) =>

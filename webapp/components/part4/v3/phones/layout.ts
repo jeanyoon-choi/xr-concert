@@ -1,24 +1,14 @@
-import { FLAT_LAYOUTS } from "./flat/layouts";
-import { SPACE_LAYOUTS } from "./space/layouts";
+import { SPACE_LAYOUTS, type SpaceLayout } from "./space/layouts";
 
 // How the phones are arranged on the field (the options control's "Layout").
-// There are two kinds, and each has its own way of drawing:
+// Every layout is in 3D: the phones are objects in a three.js scene (space/),
+// and a layout only says where they stand. The cylinder is the one the work
+// is aimed at (user, 2026-12-09); the 2D grid and the 3D grid were taken out
+// of v3 then (the 2D grid is v0's and v2's).
 //
-// - flat/   2D. The phones are laid out by CSS on the desktop surface.
-// - space/  3D. The phones are objects in a three.js scene.
-//
-// Both show the same phones: phone/, apps/ and seats.ts are shared, so a
-// change to an app or to the phone is a change in every layout. A layout only
-// says where the phones are. Add one by naming it in its kind's layouts.ts
-// and giving it an arrangement there.
+// phone/, apps/ and seats.ts are what a phone is and shows, whatever the layout.
+// Add a layout by naming it in space/layouts.ts and giving it an arrangement
+// in space/arrange.ts.
 
-export { FLAT_LAYOUTS, SPACE_LAYOUTS };
-export const FIELD_LAYOUTS = [...FLAT_LAYOUTS, ...SPACE_LAYOUTS] as const;
-
-export type FlatLayout = (typeof FLAT_LAYOUTS)[number]["id"];
-export type SpaceLayout = (typeof SPACE_LAYOUTS)[number]["id"];
-export type FieldLayout = FlatLayout | SpaceLayout;
-
-export function isSpace(layout: FieldLayout): layout is SpaceLayout {
-  return SPACE_LAYOUTS.some((entry) => entry.id === layout);
-}
+export const FIELD_LAYOUTS = SPACE_LAYOUTS;
+export type FieldLayout = SpaceLayout;

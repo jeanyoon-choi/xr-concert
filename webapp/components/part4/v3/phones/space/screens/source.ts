@@ -11,7 +11,12 @@ export type ScreenSource = {
   readonly glass: Material;
   /** The picture's size, in CSS px. */
   resize(width: number, height: number): void;
-  /** Once a frame, after the camera has moved and before the picture is drawn. */
-  update(camera: Camera): void;
+  /** Every screen but seat `keep` is shown at this part of its size (0: not there, 1: whole). */
+  reveal(others: number, keep: number): void;
+  /**
+   * Once a frame, after the camera has moved and before the picture is drawn. True if it has more to do
+   * and wants the next frame too.
+   */
+  update(camera: Camera): boolean;
   dispose(): void;
 };

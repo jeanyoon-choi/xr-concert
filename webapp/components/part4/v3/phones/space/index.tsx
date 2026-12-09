@@ -21,6 +21,9 @@ import styles from "./space.module.css";
 
 type PhoneProps = ComponentProps<typeof Phone>;
 
+/** The camera's journey (stage.ts TRAVEL_MS) and a little after. */
+const SETTLE_MS = 1000;
+
 /** A seat's phone, which stops rendering while its glass is turned away and catches up when it turns back. */
 const SeatPhone = memo(
   function SeatPhone({ phone }: { awake: boolean; phone: PhoneProps }) {
@@ -45,6 +48,7 @@ type Props = FieldProps & { layout: SpaceLayout };
 function SpaceFieldView(props: Props) {
   const { width, height, phones, layout } = props;
   const { rows, around } = props.formation;
+  const { arc, focus } = props;
   const { scale } = useSurface();
   const picture = useRef<HTMLDivElement>(null);
   const view = useRef<HTMLCanvasElement | null>(null);
@@ -63,7 +67,7 @@ function SpaceFieldView(props: Props) {
     canvas.className = styles.view!;
     over.append(canvas);
     view.current = canvas;
-    const arrangement = ARRANGEMENTS[layout]({ rows, around });
+    const arrangement = ARRANGEMENTS[layout]({ rows, around }, arc);
     const screens = createDomScreens(
       under,
       glasses.map((entry) => entry.glass),
@@ -76,7 +80,7 @@ function SpaceFieldView(props: Props) {
           return next;
         }),
     );
-    const made = startStage(canvas, arrangement, screens);
+    const made = startStage(canvas, arrangement, screens, focus);
     stage.current = made;
     made.resize(canvas.clientWidth, canvas.clientHeight, window.devicePixelRatio * scale);
     return () => {
@@ -87,9 +91,23 @@ function SpaceFieldView(props: Props) {
       canvas.remove();
       setAsleep(new Set());
     };
-    // `scale` is read again by the resize below.
+    // `scale` is read again by the resize below, `focus` by the look above.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [glasses, layout, rows, around]);
+  }, [glasses, layout, rows, around, arc]);
+
+  // Into or out of a focus, the camera travels; the scene stays as it is. While it travels, and a moment
+  // after, a phone that changes app shows the new one at once: every phone sliding to another app during
+  // the camera's own move was a second motion over the first, and most of the stall.
+  const [travelling, setTravelling] = useState(false);
+  useEffect(() => {
+    stage.current?.look(focus);
+    const start = window.setTimeout(() => setTravelling(true), 0);
+    const rest = window.setTimeout(() => setTravelling(false), SETTLE_MS);
+    return () => {
+      window.clearTimeout(start);
+      window.clearTimeout(rest);
+    };
+  }, [focus]);
 
   useEffect(() => {
     const canvas = view.current;
@@ -100,7 +118,7 @@ function SpaceFieldView(props: Props) {
     <div className={styles.space}>
       <div ref={layer} className={styles.screens} aria-hidden="true" />
       <div ref={picture} className={styles.picture} />
-      {glasses.map(({ phone }, seat) => createPortal(<SeatPhone awake={!asleep.has(seat)} phone={{ ...seatOf(props, seat), width: PHONE_FRAME.width }} />, phone, seat))}
+      {glasses.map(({ phone }, seat) => createPortal(<SeatPhone awake={!asleep.has(seat)} phone={{ ...seatOf(props, seat), width: PHONE_FRAME.width, reducedMotion: props.reducedMotion || travelling }} />, phone, seat))}
     </div>
   );
 }

@@ -62,13 +62,18 @@ type Row =
   | { kind: "out"; key: string; text: string; arriving: boolean }
   | { kind: "unsent"; key: string; by: "in" | "out" };
 
-/** The ex's ordinary messages before the song. */
-const BEFORE: readonly Row[] = [
-  { kind: "in", key: "b0", text: "hey", arriving: false },
-  { kind: "in", key: "b1", text: "you still have my grey hoodie?", arriving: false },
-  { kind: "in", key: "b2", text: "i can come get it this week", arriving: false },
-  { kind: "out", key: "b3", text: "ok", arriving: false },
-];
+/** The ordinary messages before the song: whoever says the song (`side`) had been the one writing, the other answered "ok". */
+function before(side: "in" | "out"): readonly Row[] {
+  const other = side === "in" ? "out" : "in";
+  return [
+    { kind: side, key: "b0", text: "hey", arriving: false },
+    { kind: side, key: "b1", text: "you still have my grey hoodie?", arriving: false },
+    { kind: side, key: "b2", text: "i can come get it this week", arriving: false },
+    { kind: other, key: "b3", text: "ok", arriving: false },
+  ];
+}
+
+const BEFORE_COUNT = before("in").length;
 
 /** The earlier exchange's stamp: 18 minutes before the song. */
 const OPENED = clockAgo(18);
@@ -91,7 +96,7 @@ function MessengerApp({ direction, seat, lines, replies, shown, reducedMotion, a
       })),
       ...replies.map((reply) => ({ at: reply.afterCue + 0.5, row: { kind: "out", key: `r${reply.id}`, text: reply.text, arriving: false } as const })),
     ];
-    return [...BEFORE, ...entries.sort((a, b) => a.at - b.at).map((entry) => entry.row)];
+    return [...before(side), ...entries.sort((a, b) => a.at - b.at).map((entry) => entry.row)];
   }, [lines, replies, side]);
 
   // The ex has seen everything of the owner's up to the last message that is not still being written.
@@ -157,7 +162,7 @@ function MessengerApp({ direction, seat, lines, replies, shown, reducedMotion, a
             const side = sideOf(row);
             const groupedAbove = sideOf(rows[index - 1]) === side && side !== "unsent";
             const groupedBelow = sideOf(rows[index + 1]) === side && side !== "unsent";
-            const stamp = index === BEFORE.length && lines.length > 0 ? (
+            const stamp = index === BEFORE_COUNT && lines.length > 0 ? (
               <p key={`${row.key}-stamp`} className={styles.stamp}>
                 Today at {formatSongClock(lines[0]!.startMs)}
               </p>

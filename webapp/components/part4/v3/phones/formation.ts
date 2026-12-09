@@ -22,3 +22,12 @@ export const formationLabel = (formation: Formation) => `${formation.rows}×${fo
 export const formationKey = (formation: Formation) => `${formation.rows}x${formation.around}`;
 export const phoneCount = (formation: Formation) => formation.rows * formation.around;
 export const sameFormation = (a: Formation, b: Formation) => a.rows === b.rows && a.around === b.around;
+
+/**
+ * How much of a circle a ring takes, in degrees (the options control's
+ * "Arc"): the whole of it, or an arc of it — the same phones on a wider
+ * circle, so each turns less from its neighbour.
+ */
+export const ARCS = [360, 180, 120] as const;
+export type Arc = (typeof ARCS)[number];
+export const DEFAULT_ARC: Arc = 120;

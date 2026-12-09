@@ -20,6 +20,13 @@ import type { PhoneApp } from "./apps/groups";
  */
 export const MOVE_MS = 750;
 
+/** The lock screen takes 560 ms to come down (phone.module.css); a little after that the app beneath is covered. */
+const LOCK_COVERS_MS = 620;
+/** How long before a lock line the lock screen starts down: it is almost at rest (560 ms) when the first word lands. */
+const LOCK_LEAD_MS = 480;
+/** How long before the lock screen lifts the app beneath has already changed. */
+const LOCK_LIFTS_LEAD_MS = 220;
+
 /** How long before a move the next app is mounted, out of sight, so the move itself only moves. */
 const PRELOAD_MS = 700;
 
@@ -59,9 +66,10 @@ function dice(passage: number, salt: number) {
  * Every phone's app during passage `passage`, dealt from `pool` (the apps the
  * options control leaves on). At each passage change the dice either leave
  * the grid as it is or turn every phone the same number of places along the
- * pool: all move, together.
+ * pool: all move, together. `around` is how many phones stand in a ring
+ * (formation.ts): every ring is dealt alike.
  */
-export function appsAt(pool: readonly PhoneApp[], seats: number, passage: number): PhoneApp[] {
+export function appsAt(pool: readonly PhoneApp[], seats: number, passage: number, around = seats): PhoneApp[] {
   const count = pool.length;
   let turn = 0;
   for (let boundary = 1; boundary <= passage; boundary += 1) {
@@ -69,7 +77,8 @@ export function appsAt(pool: readonly PhoneApp[], seats: number, passage: number
     // In a pool of eight or more, at least four places either way, so no phone is handed its neighbour's app.
     turn += count >= 8 ? 4 + Math.floor(dice(boundary, 2) * (count - 7)) : 1 + Math.floor(dice(boundary, 2) * (count - 1));
   }
-  return Array.from({ length: seats }, (_, seat) => pool[(seat + turn) % count]!);
+  // A phone takes its app by its place in its ring, so the rings show the same apps in the same order, one above another.
+  return Array.from({ length: seats }, (_, seat) => pool[((seat % around) + turn) % count]!);
 }
 
 export type PhoneScore = {
@@ -86,12 +95,38 @@ export type PhoneScore = {
  * changes only when a passage turns, a phone's preload comes due or a lock
  * line begins or ends, so the grid can skip every frame in between.
  */
-export function usePhoneScore(cue: LyricCue, seats: number, pool: readonly PhoneApp[]): PhoneScore {
-  const { currentTimeMs, wordTimings } = cue;
-  // Passage starts in song time; a move is centred on each.
+export function usePhoneScore(cue: LyricCue, seats: number, pool: readonly PhoneApp[], around = seats): PhoneScore {
+  const { currentTimeMs, wordTimings, lyricCues } = cue;
+  // When each passage's apps take over, in song time. A move is centred on the passage's first word —
+  // except round a lock line, where the lock screen is on its way down or up at that very moment and the
+  // two motions ran over each other. There the apps change under cover: once the lock screen has come
+  // down over a lock line, and just before it lifts off the line after one (phone/index.tsx shows the
+  // new app at once while the phone is locked).
   const moveStarts = useMemo(
-    () => PASSAGES.map((cueIndex) => (wordTimings.find((word) => word.cueIndex === cueIndex)?.startMs ?? 0) - MOVE_MS / 2),
-    [wordTimings],
+    () =>
+      PASSAGES.map((cueIndex) => {
+        const start = wordTimings.find((word) => word.cueIndex === cueIndex)?.startMs ?? 0;
+        if (isLockLine(lyricCues[cueIndex] ?? [])) {
+          // (The lock screen is down before the line begins, LOCK_LEAD_MS, so anywhere in the line is under cover.)
+          // Under cover, and in the widest pause between two of the line's words: every phone changes app in
+          // that one frame, and on a word's onset it held the word back (measured: 170 ms late).
+          const onsets = wordTimings.filter((word) => word.cueIndex === cueIndex).map((word) => word.startMs);
+          let best = start + LOCK_COVERS_MS;
+          let widest = 0;
+          for (let index = 1; index < onsets.length; index += 1) {
+            const middle = (onsets[index - 1]! + onsets[index]!) / 2;
+            const pause = onsets[index]! - onsets[index - 1]!;
+            if (middle >= start + LOCK_COVERS_MS && pause > widest) {
+              widest = pause;
+              best = middle;
+            }
+          }
+          return best;
+        }
+        if (cueIndex > 0 && isLockLine(lyricCues[cueIndex - 1] ?? [])) return start - LOCK_LIFTS_LEAD_MS;
+        return start - MOVE_MS / 2;
+      }),
+    [lyricCues, wordTimings],
   );
   const begun = cue.wordIndex >= 0 || currentTimeMs > 0;
   /** The passage whose apps show at time `t`: its move started MOVE_MS / 2 before it begins. */
@@ -107,15 +142,19 @@ export function usePhoneScore(cue: LyricCue, seats: number, pool: readonly Phone
   const stagger = Math.min(PRELOAD_STAGGER_MS, PRELOAD_SPREAD_MS / Math.max(1, seats));
   let preloading = 0;
   while (preloading < seats && passageAt(currentTimeMs + PRELOAD_MS - preloading * stagger) !== passage) preloading += 1;
-  const locked = isLockLine(cue.lyric);
+  // The lock screen is already down when a lock line's first word is sung: it starts down a little before
+  // the line, over the end of the line before, so the wallpaper is at rest and the word lands on it.
+  const nextStart = wordTimings.find((word) => word.cueIndex === cue.cueIndex + 1)?.startMs;
+  const coming = nextStart !== undefined && isLockLine(lyricCues[cue.cueIndex + 1] ?? []) && currentTimeMs >= nextStart - LOCK_LEAD_MS;
+  const locked = isLockLine(cue.lyric) || coming;
 
   return useMemo(() => {
-    const apps = appsAt(pool, seats, passage);
-    const next = preloading > 0 ? appsAt(pool, seats, passage + 1) : apps;
+    const apps = appsAt(pool, seats, passage, around);
+    const next = preloading > 0 ? appsAt(pool, seats, passage + 1, around) : apps;
     return {
       apps,
       upcoming: apps.map((app, seat) => (seat < preloading && next[seat] !== app ? next[seat]! : null)),
       locked,
     };
-  }, [locked, passage, pool, preloading, seats]);
+  }, [around, locked, passage, pool, preloading, seats]);
 }

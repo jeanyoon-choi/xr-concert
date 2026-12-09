@@ -5,12 +5,12 @@ import styles from "./compose.module.css";
 // "Sent" (apps/types.ts Direction): the phone's own side is the singer. As in
 // any chat app, a message is typed into the composer and appears in the
 // thread once sent, so the line being sung sits in the field, growing, and
-// lands as an outgoing bubble when its last word is sung.
+// lands as an outgoing bubble once its last word has been typed out.
 
-/** The line still being typed: begun, its last word not yet sung. */
+/** The line still being typed: begun, and not yet typed to its end. */
 export function pendingLine(lines: readonly SungLine[]) {
   const last = lines.at(-1);
-  return last && last.current && last.sung < last.words.length ? last : undefined;
+  return last && !last.typed ? last : undefined;
 }
 
 /** The lines already sent: every line but the one still being typed. */

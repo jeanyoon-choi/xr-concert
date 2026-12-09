@@ -1,7 +1,9 @@
 "use client";
 
-import { memo, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { memo, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { activeSong } from "../../../song";
 import type { SungLine } from "../../../song/lines";
+import { getLyricCues } from "../../../song/lyrics";
 import { clockAgo, dateLabel } from "../../../clock/wall-clock";
 import type { PhoneAppProps } from "../types";
 import { follow } from "../follow";
@@ -33,8 +35,6 @@ const KEEP = 96;
 
 type Kind = "photo" | "video" | "story" | "overlay" | "band" | "note" | "message" | "recording";
 type Shot = { readonly key: string; readonly n: number; readonly text: string };
-type Library = { readonly lines: readonly SungLine[]; readonly shots: readonly Shot[] };
-
 function hash(value: number) {
   let h = (value ^ 0x9e3779b9) >>> 0;
   h = Math.imul(h ^ (h >>> 16), 0x85ebca6b) >>> 0;
@@ -42,37 +42,31 @@ function hash(value: number) {
   return (h ^ (h >>> 16)) >>> 0;
 }
 
-/** The words begun so far, line by line; the newest is taken from `text` so it grows as typed. */
-function wordsOf(lines: readonly SungLine[]) {
-  const words: { key: string; text: string }[] = [];
-  for (const line of lines) {
-    const done = line.words.slice(0, Math.max(0, line.sung - 1));
-    done.forEach((word, index) => words.push({ key: `${line.cueIndex}-${index}`, text: word }));
-    if (line.sung > 0) {
-      const prefix = done.join(" ");
-      const last = line.text.slice(prefix.length).trim();
-      words.push({ key: `${line.cueIndex}-${line.sung - 1}`, text: last || line.words[line.sung - 1]! });
-    }
-  }
-  return words;
-}
+const CUES = getLyricCues(activeSong);
+/** Every word of the song in order: a word's place in it is its capture's number, whenever the app is opened. */
+const WORDS = CUES.flatMap((words, cueIndex) => words.map((text, index) => ({ key: `${cueIndex}-${index}`, text })));
+/** How many words come before each line. */
+const BEFORE = CUES.map((_, cueIndex) => CUES.slice(0, cueIndex).reduce((count, words) => count + words.length, 0));
 
-/** Captures are appended, never renumbered, so a tile keeps its column when old lines leave `lines`. */
-function append(shots: readonly Shot[], lines: readonly SungLine[]) {
-  // Before the song (or after a restart) the library is the ordinary camera roll again.
-  if (lines.length === 0) return [];
-  const next = [...shots];
-  const at = new Map(next.map((shot, index) => [shot.key, index]));
-  for (const word of wordsOf(lines)) {
-    const index = at.get(word.key);
-    if (index !== undefined) {
-      if (next[index]!.text !== word.text) next[index] = { ...next[index]!, text: word.text };
-      continue;
-    }
-    at.set(word.key, next.length);
-    next.push({ key: word.key, n: (next.at(-1)?.n ?? -1) + 1, text: word.text });
-  }
-  return next.length > KEEP ? next.slice(next.length - KEEP) : next;
+/**
+ * The captures so far: one for every word begun, numbered by its place in the
+ * song, the newest growing as typed. A pure function of where the song is —
+ * it was kept as state and numbered from wherever the app happened to open,
+ * so each time a phone came back to Photos (every few lines) the same words
+ * were dealt other pictures, and a seek back left captures of words not yet
+ * sung.
+ */
+function capturesAt(lines: readonly SungLine[]): Shot[] {
+  const last = lines.at(-1);
+  if (!last || last.sung === 0) return [];
+  const count = BEFORE[last.cueIndex]! + last.sung;
+  const first = Math.max(0, count - KEEP);
+  const typed = last.text.slice(last.words.slice(0, last.sung - 1).join(" ").length).trim();
+  return WORDS.slice(first, count).map((word, index) => ({
+    key: word.key,
+    n: first + index,
+    text: first + index === count - 1 && typed ? typed : word.text,
+  }));
 }
 
 function kindOf(index: number, word: boolean): Kind {
@@ -163,13 +157,11 @@ const DAY = dateLabel("en-US", { month: "short", day: "numeric", year: "numeric"
 const MORNING = clockAgo(736);
 
 function PhotosApp({ seat, lines, clock, shown, reducedMotion }: PhoneAppProps) {
-  const [library, setLibrary] = useState<Library>(() => ({ lines, shots: append([], lines) }));
-  if (library.lines !== lines) setLibrary({ lines, shots: append(library.shots, lines) });
+  const shots = useMemo(() => capturesAt(lines), [lines]);
   const [open, setOpen] = useState<number | null>(null);
   const gridRef = useRef<HTMLDivElement>(null);
   const placed = useRef(false);
 
-  const { shots } = library;
   const total = BASE + (shots.at(-1)?.n ?? -1) + 1;
   const start = Math.max(0, Math.floor((total - WINDOW) / 3) * 3);
   const byIndex = new Map(shots.map((shot) => [BASE + shot.n, shot]));
@@ -200,6 +192,8 @@ function PhotosApp({ seat, lines, clock, shown, reducedMotion }: PhoneAppProps) 
   }, [total, shown, reducedMotion]);
 
   const viewing = open === null ? undefined : tiles.find((tile) => tile.index === open);
+  // A capture that is no longer there (the song went back) closes its viewer, so it cannot open again by itself later.
+  if (open !== null && !viewing) setOpen(null);
   const newest = shots.length > 0 ? total - 1 : -1;
 
   return (

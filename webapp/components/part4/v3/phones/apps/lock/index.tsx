@@ -1,11 +1,14 @@
 "use client";
 
-import { memo } from "react";
+import { memo, useContext } from "react";
 import { SONG_DATE } from "../../../clock/wall-clock";
 import type { PhoneApp } from "../groups";
 import type { PhoneAppProps } from "../types";
+import { isLockLine } from "../../score";
 import { wallpaperOf } from "../../wallpapers";
+import { Fill } from "./fill";
 import { noticeOf, type Notice } from "./notify";
+import { PhoneLockStyle } from "./style";
 import styles from "./lock.module.css";
 
 // The iOS 18 lock screen, laid out as experiments-jyc SCC mobiles/1's
@@ -15,6 +18,10 @@ import styles from "./lock.module.css";
 // typed character by character. iOS groups one app's notifications into a
 // stack: the newest card in front, the earlier ones as cards tucked beneath
 // it. Tapping the stack opens the app (held until the line changes).
+//
+// That is the "notification" way. In the "type" way (style.ts) nothing of the
+// lock screen is left but its wallpaper, and the line, white on it, fills the
+// glass from under the island to above the home indicator (fill.tsx).
 
 function Glyph({ name }: { name: "padlock" | "flashlight" | "camera" }) {
   const stroke = { fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" } as const;
@@ -63,6 +70,22 @@ function LockApp({ seat, lines, clock, shown, act, source }: PhoneAppProps) {
   // The group: the newest notification in front, up to two tucked beneath.
   const tucked = Math.min(2, lines.length - 1);
   const notice = newest ? noticeOf(app, seat, newest) : null;
+  const typed = useContext(PhoneLockStyle) === "type";
+  // The lock line itself, never the line before or after it: the lock screen is on its way down or up
+  // while those are sung, and showed them for a moment.
+  // And not the lock line before this one either: the lock screen comes down a little before its line
+  // begins, and must come down empty.
+  const last = lines.at(-1);
+  const before = lines.at(-2);
+  const line = last && isLockLine(last.words) ? last : before && isLockLine(before.words) ? before : undefined;
+
+  if (typed) {
+    return (
+      <section className={styles.lock} aria-label={line ? line.full : "Lock screen"} inert={!shown} style={{ backgroundImage: wallpaperOf(seat).image }}>
+        {line ? <Fill key={line.cueIndex} words={line.words} sung={line.sung} /> : null}
+      </section>
+    );
+  }
 
   return (
     <section className={styles.lock} aria-label="Lock screen" inert={!shown} style={{ backgroundImage: wallpaperOf(seat).image }}>

@@ -17,16 +17,22 @@ import type { ScreenSource } from "./screens/source";
 /** A long lens from outside; a wide one standing inside. */
 const FOV = { outside: 30, inside: 62 } as const;
 const FIELD = 0x050505;
+/** Room left round a flat arrangement seen from the front, as a part of its size. */
+const FRONT_MARGIN = 1.04;
+/** How long the camera takes from one view to another. */
+const TRAVEL_MS = 600;
 /** How far the room is turned about y (radians); see where it is set. */
 const ROOM_TURN = Math.PI * 0.5;
 
 export type Stage = {
+  /** One phone, the nearest, fills the picture (true), or the whole arrangement does; the camera travels there. */
+  look(focus: boolean): void;
   /** The picture's size in CSS px, and device px per CSS px. */
   resize(width: number, height: number, pixelRatio: number): void;
   dispose(): void;
 };
 
-export function startStage(canvas: HTMLCanvasElement, arrangement: Arrangement, screens: ScreenSource): Stage {
+export function startStage(canvas: HTMLCanvasElement, arrangement: Arrangement, screens: ScreenSource, focused: boolean): Stage {
   // Transparent where a glass is: the screens' own layers lie under the picture (screens/dom.ts).
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
   renderer.outputColorSpace = SRGBColorSpace;
@@ -52,6 +58,10 @@ export function startStage(canvas: HTMLCanvasElement, arrangement: Arrangement, 
   const reach = Math.max(...arrangement.places.map((place) => place.position.distanceTo(middle))) + Math.hypot(PHONE_FRAME.width, PHONE_FRAME.height) / 2;
   const inside = arrangement.stand === "inside";
   const fov = FOV[arrangement.stand];
+  // Half its width, height and depth, phones included.
+  const extent = new Vector3();
+  for (const place of arrangement.places) extent.max(new Vector3().subVectors(place.position, middle).set(Math.abs(place.position.x - middle.x), Math.abs(place.position.y - middle.y), Math.abs(place.position.z - middle.z)));
+  extent.add(new Vector3(PHONE_FRAME.width / 2, PHONE_FRAME.height / 2, 0));
   const camera = new PerspectiveCamera(fov, 1, reach * 0.05, reach * 40);
   // The depth range hugs the phones wherever the camera is, so depth stays fine enough for a phone's front layers.
   const hug = () => {
@@ -64,17 +74,42 @@ export function startStage(canvas: HTMLCanvasElement, arrangement: Arrangement, 
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
   controls.enablePan = false;
-  controls.minDistance = inside ? arrangement.radius * 0.05 : reach * 0.6;
+  controls.minDistance = inside ? arrangement.radius * 0.05 : Math.min(reach * 0.6, PHONE_FRAME.height);
   controls.maxDistance = inside ? arrangement.radius * 0.9 : reach * 12;
 
-  // The opening view. Outside: from before it and a little above and to the side (one phone alone: from
-  // straight before it), far enough to hold the whole of it. Inside: standing by one wall, looking across.
-  const from = arrangement.view === "front" ? new Vector3(0, 0, 1) : new Vector3(0.28, inside ? 0 : 0.16, 1).normalize();
-  const frameIt = () => {
+  // The opening view is always from straight before it, level, never from a slant (user, 2026-12-09), far
+  // enough to hold the whole of it. Inside: standing by one wall, looking straight across.
+  const from = new Vector3(0, 0, 1);
+  // The nearest phone to the opening view: the one a focus fills the picture with.
+  const nearestSeat = () => arrangement.places.indexOf(nearest);
+  // While one phone is in focus it is the only one there; the others grow in as the camera draws back
+  // and are gone again as it closes in.
+  const reveal = (part: number) => {
+    phones.reveal(part, nearestSeat());
+    screens.reveal(part, nearestSeat());
+  };
+  const nearest = arrangement.places.reduce((best, place) => (place.position.z - Math.abs(place.position.x) * 0.01 - Math.abs(place.position.y) * 0.01 > best.position.z - Math.abs(best.position.x) * 0.01 - Math.abs(best.position.y) * 0.01 ? place : best));
+  const viewOf = (focus: boolean) => {
     const half = (fov / 2) * (Math.PI / 180);
+    if (focus) {
+      // From straight before that phone, its own width and height filling the picture.
+      const normal = new Vector3(0, 0, 1).applyQuaternion(nearest.quaternion);
+      const distance = Math.max(PHONE_FRAME.height / 2 / Math.tan(half), PHONE_FRAME.width / 2 / (Math.tan(half) * camera.aspect)) * FRONT_MARGIN;
+      return { position: nearest.position.clone().addScaledVector(normal, distance), target: nearest.position.clone() };
+    }
     const narrow = Math.atan(Math.tan(half) * Math.min(1, camera.aspect));
-    camera.position.copy(from).multiplyScalar(inside ? arrangement.radius * 0.72 : (reach * 0.96) / Math.sin(narrow)).add(middle);
-    controls.target.copy(middle);
+    // From the front, the arrangement's own width and height fill the picture, a thin margin round them.
+    const flat = Math.max(extent.y / Math.tan(half), extent.x / (Math.tan(half) * camera.aspect)) * FRONT_MARGIN + extent.z;
+    const distance = inside ? arrangement.radius * 0.72 : arrangement.view === "front" ? flat : (reach * 0.96) / Math.sin(narrow);
+    return { position: from.clone().multiplyScalar(distance).add(middle), target: middle.clone() };
+  };
+  let focus = focused;
+  // A journey of the camera from one view to another, eased; null when it is at rest or in the visitor's hand.
+  let journey: { from: { position: Vector3; target: Vector3 }; to: { position: Vector3; target: Vector3 }; start: number } | null = null;
+  const frameIt = () => {
+    const view = viewOf(focus);
+    camera.position.copy(view.position);
+    controls.target.copy(view.target);
   };
 
   let framed = false;
@@ -82,17 +117,32 @@ export function startStage(canvas: HTMLCanvasElement, arrangement: Arrangement, 
   let frame = 0;
   const loop = () => {
     frame = requestAnimationFrame(loop);
+    if (journey) {
+      const along = Math.min(1, (performance.now() - journey.start) / TRAVEL_MS);
+      const eased = along < 0.5 ? 4 * along ** 3 : 1 - (-2 * along + 2) ** 3 / 2;
+      camera.position.lerpVectors(journey.from.position, journey.to.position, eased);
+      controls.target.lerpVectors(journey.from.target, journey.to.target, eased);
+      reveal(focus ? 1 - eased : eased);
+      if (along >= 1) journey = null;
+      stale = true;
+    }
     // True while the camera is moving: by hand, or settling after.
     const moved = controls.update();
     if (!moved && !stale) return;
-    stale = false;
     hug();
-    screens.update(camera);
+    // The screens may want the next frame too (phones still to wake).
+    stale = screens.update(camera);
     renderer.render(scene, camera);
   };
   frame = requestAnimationFrame(loop);
 
   return {
+    look(next) {
+      if (next === focus) return;
+      focus = next;
+      if (!framed) return;
+      journey = { from: { position: camera.position.clone(), target: controls.target.clone() }, to: viewOf(next), start: performance.now() };
+    },
     resize(width, height, pixelRatio) {
       if (width <= 0 || height <= 0) return;
       renderer.setPixelRatio(Math.min(2, pixelRatio));
@@ -101,7 +151,10 @@ export function startStage(canvas: HTMLCanvasElement, arrangement: Arrangement, 
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
       // The opening view only: after that the view is the visitor's.
-      if (!framed) frameIt();
+      if (!framed) {
+        frameIt();
+        reveal(focus ? 0 : 1);
+      }
       framed = true;
       stale = true;
     },

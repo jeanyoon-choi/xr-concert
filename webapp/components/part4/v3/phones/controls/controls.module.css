@@ -38,27 +38,65 @@
 }
 
 .panel {
-  width: min(260px, calc(100vw - 32px));
+  width: min(300px, calc(100vw - 32px));
   max-height: calc(100vh - 144px);
   overflow-y: auto;
   display: grid;
-  gap: 6px;
-  padding: 10px;
+  padding: 2px 10px 6px;
   border-radius: 13px;
   background: #fff;
   box-shadow: 0 4px 28px #0004;
 }
 
-.heading {
-  margin: 0 2px 2px;
-  font-weight: 600;
+/* A fold: what its options are about, under a rule (bubble/9's panels). */
+.section {
+  padding: 8px 0 6px;
+}
+
+.section + .section { border-top: 1px solid #e6e6e6; }
+
+.section > summary {
+  font: 700 13px Arial, Helvetica, sans-serif;
+  cursor: pointer;
+}
+
+.section > summary:focus-visible { outline: 2px solid #1469d8; outline-offset: 2px; }
+
+/* The current choice after the title. */
+.value {
+  margin-left: 6px;
+  font-size: 12px;
+  font-weight: 400;
+  opacity: 0.62;
+}
+
+.body {
+  display: grid;
+  gap: 5px;
+  padding: 7px 0 2px;
+}
+
+/* A row: one option, its name at the left, its values after it. */
+.row {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  align-items: start;
+  gap: 6px;
+}
+
+.label,
+.groupName {
+  padding: 8px 0 0;
+  color: #171717;
+  font: 12px Arial, Helvetica, sans-serif;
+  text-align: left;
+  opacity: 0.62;
 }
 
 .chips {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
-  margin-bottom: 6px;
 }
 
 .chips button {
@@ -76,16 +114,10 @@
 
 .control button:focus-visible { outline: 2px solid #1469d8; outline-offset: 2px; }
 
-/* A kind of app (apps/groups.ts APP_GROUPS): its name switches the whole kind. */
-.group { display: grid; gap: 2px; justify-items: start; }
-
+/* A kind of app (apps/groups.ts APP_GROUPS): its name switches the whole kind, and says how much of it is on. */
 .groupName {
   border: 0;
-  padding: 2px;
   background: none;
-  color: #171717;
-  font: 12px Arial, Helvetica, sans-serif;
-  opacity: 0.62;
   cursor: pointer;
 }
 
@@ -93,10 +125,3 @@
 .groupName[aria-pressed="true"]::after { content: " · all"; }
 .groupName[aria-pressed="mixed"]::after { content: " · some"; }
 .groupName[aria-pressed="false"]::after { content: " · off"; }
-
-/* A kind of layout (layout.ts): 2D, 3D. */
-.kind {
-  padding: 2px;
-  font-size: 12px;
-  opacity: 0.62;
-}

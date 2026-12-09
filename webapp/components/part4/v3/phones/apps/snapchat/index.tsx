@@ -126,15 +126,16 @@ function SnapchatApp({ direction, seat, lines, replies, shown, reducedMotion, ac
       <div ref={threadRef} className={styles.thread} data-feed>
         <div className={styles.rows}>
           <p className={styles.day}>YESTERDAY</p>
-          <div className={styles.group} data-kind="them">
-            <p className={styles.sender}>{name}</p>
+          {/* Yesterday: whoever says the song had sent the snap; the other asked them to stop. */}
+          <div className={styles.group} data-kind={sent ? "me" : "them"}>
+            <p className={styles.sender}>{sent ? "ME" : name}</p>
             <p className={styles.snap}>
               <span className={styles.snapIcon} aria-hidden="true" />
               Opened
             </p>
           </div>
-          <div className={styles.group} data-kind="me">
-            <p className={styles.sender}>ME</p>
+          <div className={styles.group} data-kind={sent ? "them" : "me"}>
+            <p className={styles.sender}>{sent ? name : "ME"}</p>
             <p className={styles.chat}>don&apos;t send me those anymore</p>
           </div>
           {groups.length ? <p className={styles.day}>TODAY</p> : null}
