@@ -63,7 +63,7 @@
 
 ## Shorthand the user writes
 
-- `pc` — pre-chorus (`pc1`, `pc2`: Pre-Chorus 1, 2 of “toxic till the end”; sections are listed in `components/part4/v1/song/sections.ts`).
+- `pc` — pre-chorus (`pc1`, `pc2`: Pre-Chorus 1, 2 of “toxic till the end”; sections are listed in `components/rose/v1/song/sections.ts`).
 - `yhmp` — the line “You had me participating” (the last line of each pre-chorus).
 
 ## Verification

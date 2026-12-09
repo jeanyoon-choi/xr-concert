@@ -1,0 +1,32 @@
+/* The spiral (spiral.tsx): small, in the middle of the glass, white on the
+   wallpaper or the wallpaper turned over under the letters. */
+.spiral {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 312px;
+  height: 312px;
+  margin: -156px 0 0 -156px;
+  overflow: visible;
+  /* It comes in as the big words go: out of nothing, turning a little into place. */
+  animation: wind-in 1100ms cubic-bezier(0.2, 0.8, 0.2, 1) 250ms both;
+}
+
+@keyframes wind-in {
+  from { opacity: 0; transform: rotate(-38deg) scale(0.82); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spiral { animation: none; }
+}
+
+.spiral[data-ink="difference"] { mix-blend-mode: difference; }
+
+.line {
+  fill: #fff;
+  /* Capitals set on a curve want room; and none of the phone's own tracking. */
+  letter-spacing: 1.6px;
+  font-kerning: normal;
+  text-rendering: geometricPrecision;
+}
