@@ -30,7 +30,7 @@ export const sameFormation = (a: Formation, b: Formation) => a.rows === b.rows &
  */
 export const ARCS = [360, 180, 120] as const;
 export type Arc = (typeof ARCS)[number];
-export const DEFAULT_ARC: Arc = 120;
+export const DEFAULT_ARC: Arc = 180;
 
 /**
  * The seat nearest the opening view: the one a focus fills the picture with (space/stage.ts finds the same

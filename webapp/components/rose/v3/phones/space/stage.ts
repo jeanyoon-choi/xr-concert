@@ -21,6 +21,12 @@ const FIELD = 0x050505;
 const FRONT_MARGIN = 1.04;
 /** The whole arrangement is framed a little inside its own edges: closer in, its ends running off the picture. */
 const WHOLE_FIT = 0.72;
+/**
+ * A bowed wall (an arc of a cylinder) is framed by where its phones' corners really fall in the picture, since
+ * its middle stands nearer the eye than its ends: the whole of it takes this much of the picture's width and
+ * height at most.
+ */
+const BOWED_FIT = { width: 0.97, height: 0.92 } as const;
 /** How long the camera takes from one view to another. */
 const TRAVEL_MS = 600;
 /** How far the room is turned about y (radians); see where it is set. */
@@ -64,6 +70,11 @@ export function startStage(canvas: HTMLCanvasElement, arrangement: Arrangement, 
   const extent = new Vector3();
   for (const place of arrangement.places) extent.max(new Vector3().subVectors(place.position, middle).set(Math.abs(place.position.x - middle.x), Math.abs(place.position.y - middle.y), Math.abs(place.position.z - middle.z)));
   extent.add(new Vector3(PHONE_FRAME.width / 2, PHONE_FRAME.height / 2, 0));
+  // Every phone's four corners, from the middle; and whether the wall bows (its phones at more than one depth).
+  const corners = arrangement.places.flatMap((place) =>
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([x, y]) => new Vector3((x! * PHONE_FRAME.width) / 2, (y! * PHONE_FRAME.height) / 2, 0).applyQuaternion(place.quaternion).add(place.position).sub(middle)),
+  );
+  const bows = extent.z > 1;
   const camera = new PerspectiveCamera(fov, 1, reach * 0.05, reach * 40);
   // The depth range hugs the phones wherever the camera is, so depth stays fine enough for a phone's front layers.
   const hug = () => {
@@ -102,7 +113,9 @@ export function startStage(canvas: HTMLCanvasElement, arrangement: Arrangement, 
     const narrow = Math.atan(Math.tan(half) * Math.min(1, camera.aspect));
     // From the front, the arrangement's own width and height fill the picture, a thin margin round them.
     const flat = Math.max(extent.y / Math.tan(half), extent.x / (Math.tan(half) * camera.aspect)) * WHOLE_FIT + extent.z;
-    const distance = inside ? arrangement.radius * 0.72 : arrangement.view === "front" ? flat : (reach * 0.96) / Math.sin(narrow);
+    // Bowed: the nearest distance from which every corner is inside its share of the picture.
+    const bowed = corners.reduce((most, corner) => Math.max(most, corner.z + Math.abs(corner.y) / (Math.tan(half) * BOWED_FIT.height), corner.z + Math.abs(corner.x) / (Math.tan(half) * camera.aspect * BOWED_FIT.width)), 0);
+    const distance = inside ? arrangement.radius * 0.72 : arrangement.view === "front" ? (bows ? bowed : flat) : (reach * 0.96) / Math.sin(narrow);
     return { position: from.clone().multiplyScalar(distance).add(middle), target: middle.clone() };
   };
   let focus = focused;
