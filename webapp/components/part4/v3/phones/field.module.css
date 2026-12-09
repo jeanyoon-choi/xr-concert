@@ -1,0 +1,7 @@
+/* On a desktop surface: 1px is one design point of its 1440-point width. */
+.field {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #050505;
+}

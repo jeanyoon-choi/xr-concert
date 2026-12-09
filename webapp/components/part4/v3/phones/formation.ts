@@ -1,0 +1,24 @@
+// How many phones there are, as a formation: rings (or rows) of so many
+// phones each. The options control's "Phones" offers these; change the list to
+// change what is offered.
+
+export type Formation = {
+  /** Rings, one above another (rows, on the grid). */
+  readonly rows: number;
+  /** Phones in a ring (in a row). */
+  readonly around: number;
+};
+
+export const FORMATIONS: readonly Formation[] = [
+  { rows: 3, around: 8 },
+  { rows: 2, around: 12 },
+  { rows: 1, around: 24 },
+];
+
+export const DEFAULT_FORMATION = FORMATIONS[1]!;
+
+/** "2×12", as the options control writes it; "2x12" in the address. */
+export const formationLabel = (formation: Formation) => `${formation.rows}×${formation.around}`;
+export const formationKey = (formation: Formation) => `${formation.rows}x${formation.around}`;
+export const phoneCount = (formation: Formation) => formation.rows * formation.around;
+export const sameFormation = (a: Formation, b: Formation) => a.rows === b.rows && a.around === b.around;

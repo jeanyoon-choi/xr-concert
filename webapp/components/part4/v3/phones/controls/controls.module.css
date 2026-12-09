@@ -1,0 +1,102 @@
+/* The option menu at the bottom right, as experiments-jyc draws it
+   (goldfishes pc/2d-mobiles/4 controls.module.css, bubble/7's control): its
+   sizes, not nrf-xr's participant minimums, because it is the operator's
+   chrome and not a participant's interface (user, 2026-12-08). Outside the
+   surface, in real pixels, the same size in any window. */
+.control {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  /* Above the play bar (clock/play-bar.tsx PLAY_BAR_HEIGHT). */
+  bottom: calc(64px + env(safe-area-inset-bottom));
+  z-index: 10;
+  display: grid;
+  justify-items: end;
+  gap: 8px;
+  color: #171717;
+  font: 13px Arial, Helvetica, sans-serif;
+}
+
+.control * { box-sizing: border-box; }
+
+.trigger {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 50%;
+  padding: 0;
+  background: #171717;
+  color: #fff;
+  box-shadow: 0 3px 16px #0003;
+  cursor: pointer;
+}
+
+.trigger[aria-expanded="true"] {
+  background: #fff;
+  color: #171717;
+}
+
+.panel {
+  width: min(260px, calc(100vw - 32px));
+  max-height: calc(100vh - 144px);
+  overflow-y: auto;
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 4px 28px #0004;
+}
+
+.heading {
+  margin: 0 2px 2px;
+  font-weight: 600;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+
+.chips button {
+  min-height: 30px;
+  border: 0;
+  border-radius: 7px;
+  padding: 5px 9px;
+  background: #f1f1f1;
+  color: #171717;
+  font: 600 12px Arial, Helvetica, sans-serif;
+  cursor: pointer;
+}
+
+.chips button[aria-pressed="true"] { background: #171717; color: #fff; }
+
+.control button:focus-visible { outline: 2px solid #1469d8; outline-offset: 2px; }
+
+/* A kind of app (apps/groups.ts APP_GROUPS): its name switches the whole kind. */
+.group { display: grid; gap: 2px; justify-items: start; }
+
+.groupName {
+  border: 0;
+  padding: 2px;
+  background: none;
+  color: #171717;
+  font: 12px Arial, Helvetica, sans-serif;
+  opacity: 0.62;
+  cursor: pointer;
+}
+
+.groupName[aria-pressed="true"] { opacity: 1; }
+.groupName[aria-pressed="true"]::after { content: " · all"; }
+.groupName[aria-pressed="mixed"]::after { content: " · some"; }
+.groupName[aria-pressed="false"]::after { content: " · off"; }
+
+/* A kind of layout (layout.ts): 2D, 3D. */
+.kind {
+  padding: 2px;
+  font-size: 12px;
+  opacity: 0.62;
+}

@@ -6,6 +6,8 @@
   position: absolute;
   inset: 0;
   display: grid;
+  /* One column, never wider than the glass: without this a long row widens the whole app. */
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr) auto;
   background: var(--kakao-room);
   color: var(--kakao-ink);
@@ -240,6 +242,7 @@
   position: relative;
   display: flex;
   min-height: 38px;
+  min-width: 0;
   flex: 1;
   align-items: center;
   padding: 0 6px 0 14px;

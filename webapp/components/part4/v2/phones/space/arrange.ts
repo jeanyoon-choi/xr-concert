@@ -66,9 +66,10 @@ function cylinder(count: number, facing: 1 | -1): Arrangement {
  * Rings of phones on a sphere, as lines of latitude: the rings are evenly
  * spaced from south to north, and each holds phones in proportion to its
  * length, so the equator has the most and the count falls off evenly towards
- * the poles. Every phone is upright and faces outward.
+ * the poles. Every phone is upright. `facing` 1: every screen faces outward.
+ * −1: every screen faces the centre, and the eye stands inside.
  */
-function sphere(count: number): Arrangement {
+function sphere(count: number, facing: 1 | -1): Arrangement {
   const rings = Math.max(1, Math.min(count, Math.round(Math.sqrt(count / 2.4))));
   // Between rings, at most 38°; the whole never past 68° north or south.
   const step = rings === 1 ? 0 : Math.min((38 * Math.PI) / 180, ((136 * Math.PI) / 180) / (rings - 1));
@@ -76,23 +77,25 @@ function sphere(count: number): Arrangement {
   const sizes = share(count, latitudes.map(Math.cos));
   // Wide enough for its fullest ring, and tall enough for a phone between two rings.
   const radius = Math.max(...sizes.map((size, ring) => ringRadius(size) / Math.cos(latitudes[ring]!)), step > 0 ? (H * (1 + GAP)) / step : 0);
-  const facing = new Object3D();
+  const turned = new Object3D();
+  const origin = new Vector3();
   const places: Placement[] = [];
   sizes.forEach((size, ring) => {
     const latitude = latitudes[ring]!;
     for (let index = 0; index < size; index += 1) {
       const angle = (index / size) * Math.PI * 2;
       const position = new Vector3(Math.sin(angle) * Math.cos(latitude), Math.sin(latitude), Math.cos(angle) * Math.cos(latitude)).multiplyScalar(radius);
-      facing.position.copy(position);
-      facing.lookAt(position.clone().multiplyScalar(2));
-      places.push({ position, quaternion: facing.quaternion.clone() });
+      turned.position.copy(position);
+      turned.lookAt(facing === 1 ? position.clone().multiplyScalar(2) : origin);
+      places.push({ position, quaternion: turned.quaternion.clone() });
     }
   });
-  return { places, stand: "outside", radius };
+  return { places, stand: facing === 1 ? "outside" : "inside", radius };
 }
 
 export const ARRANGEMENTS: Readonly<Record<SpaceLayout, (count: number) => Arrangement>> = {
-  sphere,
   cylinder: (count) => cylinder(count, 1),
   "cylinder-in": (count) => cylinder(count, -1),
+  sphere: (count) => sphere(count, 1),
+  "sphere-in": (count) => sphere(count, -1),
 };

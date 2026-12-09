@@ -8,7 +8,8 @@ import type { ScreenSource } from "./screens/source";
 
 // The scene: the phones as objects, standing where the arrangement puts
 // them, in a soft room that only their metal and glass mirror. The mouse is
-// three's OrbitControls: drag to look round, wheel to move in and out.
+// three's OrbitControls: drag to look round, wheel to move in and out. The
+// camera never moves by itself.
 //
 // A frame is drawn only when the camera has moved or the picture's size has
 // changed; a still view costs nothing.
@@ -23,7 +24,7 @@ export type Stage = {
   dispose(): void;
 };
 
-export function startStage(canvas: HTMLCanvasElement, arrangement: Arrangement, screens: ScreenSource, still: boolean): Stage {
+export function startStage(canvas: HTMLCanvasElement, arrangement: Arrangement, screens: ScreenSource): Stage {
   // Transparent where a glass is: the screens' own layers lie under the picture (screens/dom.ts).
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
   renderer.outputColorSpace = SRGBColorSpace;
@@ -55,9 +56,6 @@ export function startStage(canvas: HTMLCanvasElement, arrangement: Arrangement, 
   controls.enablePan = false;
   controls.minDistance = inside ? arrangement.radius * 0.05 : reach * 0.6;
   controls.maxDistance = inside ? arrangement.radius * 0.9 : reach * 12;
-  // It turns by itself, once in about 80 s.
-  controls.autoRotate = !still;
-  controls.autoRotateSpeed = 0.75;
 
   // The opening view. Outside: from before it and a little above and to the side, far enough to hold the
   // whole of it. Inside: standing by one wall, looking across at the other.
@@ -74,7 +72,7 @@ export function startStage(canvas: HTMLCanvasElement, arrangement: Arrangement, 
   let frame = 0;
   const loop = () => {
     frame = requestAnimationFrame(loop);
-    // True while the camera is moving: by hand, by itself, or settling.
+    // True while the camera is moving: by hand, or settling after.
     const moved = controls.update();
     if (!moved && !stale) return;
     stale = false;
@@ -105,6 +103,8 @@ export function startStage(canvas: HTMLCanvasElement, arrangement: Arrangement, 
       pmrem.dispose();
       room.dispose();
       renderer.dispose();
+      // The canvas goes with the scene (index.tsx); its context is given back at once, not when collected.
+      renderer.forceContextLoss();
     },
   };
 }

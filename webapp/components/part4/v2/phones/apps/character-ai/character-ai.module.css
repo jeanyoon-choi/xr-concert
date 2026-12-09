@@ -3,6 +3,8 @@
   position: absolute;
   inset: 0;
   display: grid;
+  /* One column, never wider than the glass: without this a long row widens the whole app. */
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr) auto;
   background: #18181b;
   color: #f4f4f5;
@@ -217,6 +219,7 @@
 .field {
   position: relative;
   display: block;
+  min-width: 0;
   flex: 1;
 }
 

@@ -1,0 +1,40 @@
+/* A composer field holding the line being typed (compose.tsx). */
+.holder.holder {
+  position: relative;
+  height: auto;
+}
+
+.holder.holder input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+}
+
+.typed {
+  min-width: 0;
+  flex: 1;
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+
+.typed::after {
+  content: "";
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  margin-left: 1px;
+  background: var(--caret);
+  vertical-align: -0.16em;
+  animation: caret 1.06s steps(1) infinite;
+}
+
+@keyframes caret {
+  50% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .typed::after { animation: none; }
+}

@@ -43,18 +43,25 @@ function makeGlass() {
 type Props = FieldProps & { layout: SpaceLayout };
 
 function SpaceFieldView(props: Props) {
-  const { width, height, phones, layout, reducedMotion } = props;
+  const { width, height, phones, layout } = props;
   const { scale } = useSurface();
-  const view = useRef<HTMLCanvasElement>(null);
+  const picture = useRef<HTMLDivElement>(null);
+  const view = useRef<HTMLCanvasElement | null>(null);
   const layer = useRef<HTMLDivElement>(null);
   const stage = useRef<Stage | null>(null);
   const glasses = useMemo(() => Array.from({ length: phones }, makeGlass), [phones]);
   const [asleep, setAsleep] = useState<ReadonlySet<number>>(new Set());
 
   useEffect(() => {
-    const canvas = view.current;
+    const over = picture.current;
     const under = layer.current;
-    if (!canvas || !under) return;
+    if (!over || !under) return;
+    // A canvas of its own for every scene, made and thrown away with it: a WebGL context set up for one
+    // arrangement is never handed to the next.
+    const canvas = document.createElement("canvas");
+    canvas.className = styles.view!;
+    over.append(canvas);
+    view.current = canvas;
     const arrangement = ARRANGEMENTS[layout](glasses.length);
     const screens = createDomScreens(
       under,
@@ -68,18 +75,20 @@ function SpaceFieldView(props: Props) {
           return next;
         }),
     );
-    const made = startStage(canvas, arrangement, screens, reducedMotion);
+    const made = startStage(canvas, arrangement, screens);
     stage.current = made;
     made.resize(canvas.clientWidth, canvas.clientHeight, window.devicePixelRatio * scale);
     return () => {
       stage.current = null;
+      view.current = null;
       made.dispose();
       screens.dispose();
+      canvas.remove();
       setAsleep(new Set());
     };
     // `scale` is read again by the resize below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [glasses, layout, reducedMotion]);
+  }, [glasses, layout]);
 
   useEffect(() => {
     const canvas = view.current;
@@ -89,7 +98,7 @@ function SpaceFieldView(props: Props) {
   return (
     <div className={styles.space}>
       <div ref={layer} className={styles.screens} aria-hidden="true" />
-      <canvas ref={view} className={styles.view} />
+      <div ref={picture} className={styles.picture} />
       {glasses.map(({ phone }, seat) => createPortal(<SeatPhone awake={!asleep.has(seat)} phone={{ ...seatOf(props, seat), width: PHONE_FRAME.width }} />, phone, seat))}
     </div>
   );

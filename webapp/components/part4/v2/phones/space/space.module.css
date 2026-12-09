@@ -14,11 +14,17 @@
   pointer-events: none;
 }
 
+/* Where the picture goes, over the screens. */
+.picture {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
 /* The picture: three.js's canvas, transparent where a glass is. */
 .view {
   position: absolute;
   inset: 0;
-  z-index: 1;
   display: block;
   width: 100%;
   height: 100%;

@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
+import { useDeferredValue, useEffect, useState } from "react";
 import { AudioSongClock } from "../clock/audio";
 import { isTyping } from "../clock/keys";
 import { PLAY_BAR_HEIGHT, PlayBar } from "../clock/play-bar";
@@ -28,7 +28,7 @@ const SpaceField = dynamic(() => import("./space"), { ssr: false });
 // at once, while each phone stays an ordinary, usable phone.
 //
 // The options control (bottom right) and the address set: the layout
-// (2D: `grid`; 3D: `?layout=cylinder`, `cylinder-in`, `sphere`, the same
+// (2D: `grid`; 3D: `?layout=cylinder`, `cylinder-in`, `sphere`, `sphere-in`, the same
 // phones as objects in a three.js scene; layout.ts), who sends the lyric in every chat app (`?direction=sent`), the
 // lyric's size and weight (`?text=1.5`, `?bold=1`), the phone count
 // (`?phones=`), and which apps the phones are dealt.
@@ -128,7 +128,10 @@ function PhoneField({ layout, phones, pool, locked }: { layout: FieldLayout; pho
   anchorSongClock(cue.currentTimeMs);
   const clock = formatSongClock(cue.currentTimeMs);
   // In 3D, and in a crowd, the line arrives a word at a time.
-  const lines = useSungLines(cue, PHONE_HISTORY, isSpace(layout) || phones > WORD_GRAIN_OVER ? "word" : "character");
+  // Deferred: every phone renders again at each step of the line. As an urgent update that is one long
+  // frame (55–70 ms at each new line with 48 phones, measured); deferred, React renders the phones in
+  // slices between frames and the field keeps moving.
+  const lines = useDeferredValue(useSungLines(cue, PHONE_HISTORY, isSpace(layout) || phones > WORD_GRAIN_OVER ? "word" : "character"));
   // An empty pool deals every app.
   const score = usePhoneScore(cue, phones, pool.length > 0 ? pool : APPS);
   const field = { width, height, phones, locked, score, lines, lineKey: `${cue.cueIndex}`, clock, reducedMotion: cue.reducedMotion };

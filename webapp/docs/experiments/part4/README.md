@@ -10,20 +10,35 @@ Like the parametric-interface archive it is standalone: no socket events, relay 
 | --- | --- | --- |
 | v0 | 2026-11-17 | The base: v4's phones rebuilt. |
 | v1 | 2026-11-17 | Failed (user, 2026-12-08): the section-by-section staging was too much direction. Kept as it is; not continued. |
-| v2 | 2026-12-08 | A copy of v0. Where work continues: layouts, one direction for every chat, apps by kind. |
+| v2 | 2026-12-08 | A copy of v0: layouts in 2D and 3D, one direction for every chat, apps by kind. The plain field. |
+| v3 | 2026-12-09 | A copy of v2 with a sequence laid over it. 3D first. Where work continues. |
+
+## v3 (2026-12-09)
+
+`/part4/v3`, `/part4/v3/phones`. Code: `components/part4/v3/`, a whole copy of v2 as it stood; images are v0's (`public/part4/v0`), fonts v2's (`public/part4/v2/fonts`). Everything under v2 below holds, except:
+
+- **3D first** (user, 2026-12-09). The 2D layout (`phones/flat/`) is kept for now and may be removed.
+- **Sequence** (options control "Sequence"; `?sequence=staged`; `phones/sequence/`). A little direction laid over the plain field, not v1's staging (v1 failed by directing too much):
+  - **Plain** (default): the field stays as the options have it from first line to last. This is v2.
+  - **Staged**: each part of the song (`song/sections.ts`) may have a shot (`phones/sequence/sequence.ts` `SEQUENCE`). A shot names only what it changes (layout, phone count); what it leaves out stays as the options have it, and a part with no shot is the plain field.
+  - Set up so far: **Verse 1 is one phone, alone, as a 3D object.** Every other part is still the plain field, so at Pre-Chorus 1 the field changes at once to whatever the options hold (24 phones on the cylinder by default). That cut is not designed yet.
+- Seen in the browser (2026-12-09, staged): Verse 1 as one phone with the line arriving in Messages; at Pre-Chorus 1 the 24-phone cylinder with every screen lit; the layout changed to Sphere from the options while playing.
+- **A scene has a canvas of its own** (v2 and v3, `phones/space/index.tsx`). When the arrangement changed while the page was open (a new part, a layout or a phone count chosen in the options), the new scene was started on the old scene's canvas and WebGL context, and every glass came up blank, the cases bare. It had gone unseen in v2 because each layout had only been opened by its address. Each scene now makes its canvas and throws it away with its context. The first attempt threw the context away but kept the canvas, and under React's development double-mount the scene failed to start at all for a few minutes.
+- A 3D arrangement is framed round its own middle (`phones/space/stage.ts`), so one phone stands in the middle of the picture.
 
 ## v2 (2026-12-08)
 
 `/part4/v2`, `/part4/v2/phones`. Code: `components/part4/v2/`, a whole copy of v0 as it stood (with its Text size option); images are v0's (`public/part4/v0`). Everything under v0 below holds, except:
 
-- **Layouts** (options control "Layout"; `?layout=grid|cylinder|cylinder-in|sphere`; `phones/layout.ts`). The page opens on **Cylinder with 24 phones** (user, 2026-12-08). Two kinds, each with its own way of drawing, both showing the same phones:
+- **Layouts** (options control "Layout"; `?layout=grid|cylinder|cylinder-in|sphere|sphere-in`; `phones/layout.ts`). The page opens on **Cylinder with 24 phones** (user, 2026-12-08). Two kinds, each with its own way of drawing, both showing the same phones:
   - **Shared**: `phones/phone/`, `phones/apps/`, `phones/seats.ts`. A change to an app or to the phone is a change in every layout. A layout only says where the phones are.
   - **2D** (`phones/flat/`): the phones are ordinary elements, laid out by CSS on the desktop surface. **Grid**: v0's field.
   - **3D** (`phones/space/`): the phones are objects in a three.js scene.
     - **Cylinder**: whole, level rings of upright phones, one above another, every screen facing outward.
     - **Cylinder, inside**: the same rings with every screen facing the axis; the eye stands inside by one wall and looks across at the other.
     - **Sphere**: rings as lines of latitude, evenly spaced from south to north, each holding phones in proportion to its length (24 phones: 7, 10, 7), every phone upright and facing outward.
-    - Each turns by itself, once in about 80 s (not under reduced motion). The mouse is three.js's `OrbitControls`: drag to look round, wheel to move in and out. In 3D the phones are looked at, not used.
+    - **Sphere, inside** (user, 2026-12-08): the same rings with every screen facing the centre; the eye stands inside by one side and looks across.
+    - The camera never moves by itself (a slow turn was removed; user, 2026-12-08), so a view at rest draws no frames. The mouse is three.js's `OrbitControls`: drag to look round, wheel to move in and out. In 3D the phones are looked at, not used.
     - Removed (user, 2026-12-08): Helix and Spiral, and the sphere's first, irregular (Fibonacci) spread.
   - Add a layout by naming it in its kind's `layouts.ts` and giving it an arrangement (`space/arrange.ts`, or drawing it in `flat/index.tsx`).
   - **How 3D is made** (`phones/space/`):
@@ -37,12 +52,15 @@ Like the parametric-interface archive it is standalone: no socket events, relay 
 
     | Layout, phones | frames | median | p95 | p99 | worst | over 20 ms |
     | --- | --- | --- | --- | --- | --- | --- |
-    | Cylinder, 24 | 1500 | 16.7 ms | 17.6 ms | 33.1 ms | 49.9 ms | 22 |
+    | Cylinder, 24, the camera at rest (as the page opens) | 1500 | 16.7 ms | 17.6 ms | 17.6 ms | 34.3 ms | 5 |
+    | Cylinder, 24, turning by itself (removed) | 1500 | 16.7 ms | 17.6 ms | 33.1 ms | 49.9 ms | 22 |
+    | Sphere, inside, 48 (before the line was deferred) | 900 | 16.7 ms | 33.4 ms | 167 ms | 400 ms | 62 |
+    | Sphere, inside, 48 (2026-12-09) | 1200 | 16.7 ms | 17.5 ms | 17.7 ms | 50.1 ms | 6 |
     | Sphere, 48 | 1500 | 16.7 ms | 17.6 ms | 33.7 ms | 67.7 ms | 31 |
     | Grid, 48, by character (before) | 900 | 16.7 ms | 49.9 ms | 83.4 ms | 350 ms | 121 |
     | Grid, 48, by word | 900 | 16.7 ms | 17.6 ms | 66.7 ms | 118 ms | 35 |
 
-    The frames over 20 ms that remain fall where a line or a passage changes: every waking app renders its whole thread. Memoising past lines per app would cut them (v0's unresolved note); it touches all 29 apps and was not done. Seen: the three 3D layouts with their screens lit, sharp when moved close, covered correctly by the cases before them, whole as they come round the side after a fast drag; dragging and the wheel. Not looked at: a lock line in 3D, a whole song, the production build, the grid after `follow` was clamped.
+    The frames over 20 ms that remain fall where a line or a passage changes: every waking app renders its whole thread. Memoising past lines per app would cut them (v0's unresolved note); it touches all 29 apps and was not done. Seen: the three 3D layouts with their screens lit, sharp when moved close, covered correctly by the cases before them, whole as they come round the side after a fast drag; dragging and the wheel. What made Sphere, inside with 48 phones stutter (profiled 2026-12-09 with long-animation-frame entries): at each new line one React render of every waking phone, 55–70 ms, of which 8–19 ms was layout forced by the threads following their bottom. The line is now a deferred value (`phones/index.tsx`), so React renders the phones in slices between frames; two long frames (about 60 ms) remained in 20 s, at passage changes. Sphere, inside with 24 was seen but not timed. Not looked at: a lock line in 3D, a whole song, the production build, the grid after `follow` was clamped.
   - **What a texture would take.** The screens here are layers, not textures: no shader can touch them. The apps are DOM, so a texture of them is either the apps painted again on canvas (as goldfishes `pc/2d-mobiles` paints its own; 29 painters) or a rasterisation of the DOM, which is slow. Either would be one more source in `screens/`.
   - **The reference, and what must not be taken from it.** experiments-jyc goldfishes `pc/3d-mobiles/1` (and `/2`'s notes) were read for their code and looked at in the browser: the phone's construction, instancing, the stacking against z-fighting, the room light and `OrbitControls` are from there. The user, 2026-12-08: do not take its layout (the wall, one goldfish before each mobile), and do not bring the goldfish — "그러면 죽여버린다". Nothing of its arrangement or its fish is here, and nothing of them is to be added.
   - **Failures, the same day**:
@@ -56,6 +74,7 @@ Like the parametric-interface archive it is standalone: no socket events, relay 
   - **Sent**: the phone's owner sends each line. In Messages, WhatsApp, Instagram DM, Signal, Snapchat, KakaoTalk, 당근 and Discord the line is typed in the composer and lands as an outgoing message once sung (`phones/apps/compose.tsx`); Telegram edits its own outgoing message; Messenger unsends its own; LINE is as v0.
   - Each app keeps its own idea in both (WhatsApp lands whole, Telegram edits, Messenger unsends, Signal and Snapchat delete). What the participant sends is always outgoing.
   - Not covered: the AI chats (ChatGPT still alternates prompt and answer; Gemini and Character.AI answer), and the lock screen, whose notifications are always received.
+- **No app wider than its glass** (2026-12-09). LINE was laid out 416 points wide on a 390-point glass, in both directions: an app drawn as a CSS grid with no column given takes the width of its longest row. Every grid app now has one column no wider than the glass, and every composer field may shrink. Checked in the browser by measuring every element of all 29 apps and the lock screen against its glass at nine points of the song in "sent" (nothing over) and at one in "received" before the fix (LINE only; TikTok's marquee and 지식iN's tab strip run over on purpose).
 - **Every chat is 1:1** (user, 2026-12-08). KakaoTalk was a four-person group room and Discord a server channel; both are now a room with the seat's ex (Discord a direct message). Their lock-screen notifications follow.
 - **Type**: one iOS stack for every app, declared once (`phones/phone/phone.module.css`), and an app's own face only where it ships one, always falling back to the iOS stack. Self-hosted: Google Sans for google.com in Safari and for Gemini (`public/fonts/google`), TikTok Sans for TikTok, and, fetched 2026-12-08 into `public/part4/v2/fonts`, gg sans for Discord (discord.com/assets), Chirp for X (abs.twimg.com, latin) and Reddit Sans for Reddit (Google Fonts, latin). That those three apps use these faces on iOS is from memory, not checked against the apps. Every other app is set in the iOS face. Not found: Character.AI's (its site answers a bot wall).
 - The score's preload stagger is 40 ms a seat or 600 ms over all seats, whichever is closer, so the last seat still mounts its next app before the move (v0 stops preloading from seat 18).

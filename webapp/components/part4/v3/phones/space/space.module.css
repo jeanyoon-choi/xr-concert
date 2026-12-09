@@ -1,0 +1,58 @@
+/* The field in space (index.tsx). Inside the desktop surface, so 1px is one
+   design point. */
+.space {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #050505;
+}
+
+/* The screens' own layers (screens/dom.ts), under the picture. */
+.screens {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Where the picture goes, over the screens. */
+.picture {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+/* The picture: three.js's canvas, transparent where a glass is. */
+.view {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+
+.view:active { cursor: grabbing; }
+
+/* One glass: 390 × 844 with its 55-point corners, moved by three.js; seen from
+   its front only. */
+.glass {
+  width: 390px;
+  height: 844px;
+  overflow: hidden;
+  border-radius: 55px;
+  background: #000;
+  backface-visibility: hidden;
+  /* A layer of its own, drawn once and moved by the compositor: turning the
+     scene never makes the browser draw the phone again. */
+  will-change: transform;
+}
+
+/* The phone inside it, placed so its own glass (7 points inside its frame) fills this one. */
+.phone {
+  position: absolute;
+  top: -7px;
+  left: -7px;
+  width: 404px;
+  height: 858px;
+}
