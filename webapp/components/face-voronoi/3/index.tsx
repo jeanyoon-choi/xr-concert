@@ -530,14 +530,18 @@ function createShaderRenderer(gl: WebGL2RenderingContext): ShaderRenderer {
   };
 }
 
+/** What the page opens on (user 2026-12-09): face-gradient 3, its face core at 30 %. */
+const DEFAULT_MODE: VisualMode = "face-gradient-3";
+const DEFAULT_FACE_CORE = 0.3;
+
 export default function FaceVoronoiMaterialField() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const frameRef = useRef<number | null>(null);
   const mouseRef = useRef({ x: 0.5, y: 0.5 });
-  const modeRef = useRef<VisualMode>("colour");
-  const faceCoreRef = useRef(0);
-  const [mode, setMode] = useState<VisualMode>("colour");
-  const [faceCore, setFaceCore] = useState(0);
+  const modeRef = useRef<VisualMode>(DEFAULT_MODE);
+  const faceCoreRef = useRef(DEFAULT_FACE_CORE);
+  const [mode, setMode] = useState<VisualMode>(DEFAULT_MODE);
+  const [faceCore, setFaceCore] = useState(DEFAULT_FACE_CORE);
 
   useEffect(() => {
     const canvas = canvasRef.current;
